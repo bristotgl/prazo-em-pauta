@@ -8,12 +8,17 @@ from django.views.decorators.http import require_POST, require_safe
 
 from .access import organization_access_required
 from .forms import InvitationForm, MembershipRoleForm
-from .invitations import AlreadyMemberError, cancel_invitation, issue_invitation
+from .invitations import (
+    AlreadyMemberError,
+    InvitationRateLimitError,
+    cancel_invitation,
+    issue_invitation,
+)
 from .memberships import SelfMembershipChangeError, update_membership
 from .models import Membership
 
 
-def members_page(request, administrator, invitation_form):
+def members_page(request, administrator, invitation_form, *, status=200):
     organization = administrator.organization
     return render(
         request,
@@ -27,6 +32,7 @@ def members_page(request, administrator, invitation_form):
             "invitation_form": invitation_form,
             "role_choices": Membership.Role.choices,
         },
+        status=status,
     )
 
 
@@ -43,21 +49,25 @@ def send_invitation(request, administrator):
     if not form.is_valid():
         return members_page(request, administrator, form)
 
+    email = form.cleaned_data["email"]
     try:
-        invitation, token = issue_invitation(administrator, form.cleaned_data["email"])
+        token = issue_invitation(administrator, email)
     except AlreadyMemberError:
         form.add_error("email", "Este endereço já pertence a um membro da organização.")
         return members_page(request, administrator, form)
+    except InvitationRateLimitError:
+        form.add_error("email", "Limite de convites atingido. Tente novamente mais tarde.")
+        return members_page(request, administrator, form, status=429)
 
     invitation_url = request.build_absolute_uri(
         reverse("organizations:open_invitation", args=[token])
     )
     body = render_to_string(
         "organizations/email/invitation.txt",
-        {"invitation": invitation, "invitation_url": invitation_url},
+        {"invitation_url": invitation_url},
     )
     try:
-        sent = send_mail("Convite para o Prazo em Pauta", body, None, [invitation.email])
+        sent = send_mail("Convite para o Prazo em Pauta", body, None, [email])
     except OSError:
         sent = 0
     if sent:

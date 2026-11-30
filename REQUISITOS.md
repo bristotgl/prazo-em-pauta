@@ -33,7 +33,7 @@ As senhas de usuários são armazenadas como hashes Argon2id com salt aleatório
 - Uma conta pode participar de várias organizações. O seletor aparece quando há mais de uma disponível.
 - O servidor verifica o vínculo e as permissões na organização em cada operação, incluindo abertura por link direto, busca, edição e exportação.
 - A revogação de acesso vale na próxima operação, mesmo se a pessoa ainda estiver com a página aberta.
-- Todos os membros da organização veem a mesma tabela. A atribuição de registros a responsáveis individuais fica para avaliação após o piloto.
+- Todos os membros da organização veem a mesma tabela e podem atribuir registros a membros da própria organização. A atribuição orienta a divisão do trabalho e mantém as permissões de consulta e edição da organização.
 
 ## Tabela de prazos
 
@@ -44,12 +44,15 @@ Cada linha representa uma resposta esperada de um destinatário. Se duas secreta
 | Documento | Tipo e número do ofício ou recurso. O número abre o detalhe do registro. |
 | Notícia de Fato / PAC | Tipo e número do procedimento vinculado, quando houver. |
 | Destinatário | Órgão de quem se espera a resposta. |
+| Responsável | Membro da organização indicado para acompanhar o registro. O campo é opcional. |
 | Data de envio | Data preenchida pela equipe no cadastro. |
 | Data-limite | Data vigente preenchida e atualizada pela equipe. Pode ficar pendente. |
 | Prazo | Para registros `Aguardando resposta`, mostra `Faltam 3 dias`, `Vence hoje`, `Vencido há 8 dias` ou `Prazo a definir`. |
 | Situação | Estado escolhido pela equipe. As opções iniciais são `Aguardando resposta`, `Respondido`, `Concluído`, `Encerrado sem resposta` e `Cancelado`. |
 
-A tabela abre em **Em acompanhamento**. A ordenação inicial mostra primeiro os registros que aguardam resposta com a data-limite mais antiga, depois os que aguardam resposta com prazo a definir e, em seguida, os respondidos. A busca aceita o número do documento ou do procedimento. A equipe pode filtrar por destinatário, prazo e situação, consultar os registros encerrados e exportar os dados da organização em CSV. A proposta inicial para o filtro de próximos vencimentos é de sete dias, a validar com a equipe.
+A tabela abre em **Em acompanhamento**. A ordenação inicial mostra primeiro os registros que aguardam resposta com a data-limite mais antiga, depois os que aguardam resposta com prazo a definir e, em seguida, os respondidos. A busca aceita o número do documento ou do procedimento. A equipe pode filtrar por destinatário, prazo, situação e responsável, consultar os registros encerrados e exportar os dados da organização em CSV. A proposta inicial para o filtro de próximos vencimentos é de sete dias, a validar com a equipe.
+
+O filtro **Responsável** oferece uma pessoa da organização, **Meus registros** e **Sem responsável**. A revogação de um vínculo libera os registros atribuídos a essa pessoa para redistribuição. A tabela, o detalhe e o CSV mostram a atribuição vigente.
 
 ### Indicadores visuais na tabela
 
@@ -154,4 +157,4 @@ Para a publicação do código, definir a licença open-source e incluir instru�
 
 ## Evoluções possíveis
 
-Atribuição individual de registros, histórico completo dos demais campos, calendário visual, lembretes, integrações e cálculo automático da data-limite são possibilidades para depois do piloto. O cálculo da data-limite depende de confirmar o marco inicial e as regras de contagem aplicáveis a cada fluxo.
+Histórico completo dos demais campos, calendário visual, lembretes, integrações e cálculo automático da data-limite são possibilidades para depois do piloto. O cálculo da data-limite depende de confirmar o marco inicial e as regras de contagem aplicáveis a cada fluxo.

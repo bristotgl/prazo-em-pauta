@@ -3,29 +3,28 @@
 {% block title %}Membros e convites · Prazo em Pauta{% endblock %}
 
 {% block content %}
-  <h1 class="h2 mb-4">Membros e convites</h1>
+  <header class="mb-3">
+    <a href="{% url 'organizations:workspace' organization.pk %}">Voltar aos prazos</a>
+    <h1 class="mt-2 mb-0">Membros e convites</h1>
+  </header>
 
-  <section class="bg-body border rounded-3 p-4 mb-4" aria-labelledby="invite-heading">
+  <section class="panel panel-padding mb-3" aria-labelledby="invite-heading">
     <h2 id="invite-heading" class="h5 mb-3">Convidar pessoa</h2>
     <form method="post" action="{% url 'organizations:send_invitation' organization.pk %}">
       {% csrf_token %}
-      <div class="row g-2 align-items-end">
-        <div class="col-sm-8 col-lg-5">
-          {{ invitation_form.email.label_tag }}
-          {{ invitation_form.email }}
-        </div>
+      <div class="consultation-tools required-fields">
+        {% include "components/field.html" with field=invitation_form.email class_name="invite-email" %}
         <div class="col-sm-auto">
           <button class="btn btn-primary" type="submit">Enviar convite</button>
         </div>
       </div>
-      {% for error in invitation_form.email.errors %}<p class="text-danger mt-2 mb-0" role="alert">{{ error }}</p>{% endfor %}
     </form>
   </section>
 
-  <section class="bg-body border rounded-3 p-4 mb-4" aria-labelledby="members-heading">
+  <section class="panel panel-padding mb-3" aria-labelledby="members-heading">
     <h2 id="members-heading" class="h5 mb-3">Membros</h2>
-    <div class="table-responsive">
-      <table class="table align-middle mb-0">
+    <div class="table-responsive table-scroll" role="region" aria-labelledby="members-heading" tabindex="0">
+      <table class="table data-table align-middle mb-0">
         <thead><tr><th scope="col">Pessoa</th><th scope="col">Perfil</th><th scope="col">Ações</th></tr></thead>
         <tbody>
           {% for member in members %}
@@ -39,20 +38,20 @@
                 <td></td>
               {% else %}
                 <td>
-                  <form class="d-flex gap-2" method="post" action="{% url 'organizations:change_role' organization.pk member.pk %}">
+                  <form class="member-actions" method="post" action="{% url 'organizations:change_role' organization.pk member.pk %}">
                     {% csrf_token %}
-                    <select class="form-select form-select-sm w-auto" name="role" aria-label="Perfil de {{ member.user.email }}">
+                    <select class="form-select form-select-sm fit-select" name="role" aria-label="Perfil de {{ member.user.email }}">
                       {% for value, label in role_choices %}
                         <option value="{{ value }}"{% if member.role == value %} selected{% endif %}>{{ label }}</option>
                       {% endfor %}
                     </select>
-                    <button class="btn btn-sm btn-outline-secondary" type="submit">Salvar</button>
+                    <button class="btn btn-sm btn-outline-secondary" type="submit">Salvar perfil</button>
                   </form>
                 </td>
                 <td>
                   <form method="post" action="{% url 'organizations:revoke_membership' organization.pk member.pk %}">
                     {% csrf_token %}
-                    <button class="btn btn-sm btn-outline-danger text-nowrap" type="submit" aria-label="Revogar acesso de {{ member.user.email }}">Revogar acesso</button>
+                    <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Revogar acesso de {{ member.user.email }}">Revogar acesso</button>
                   </form>
                 </td>
               {% endif %}
@@ -63,28 +62,34 @@
     </div>
   </section>
 
-  <section class="bg-body border rounded-3 p-4" aria-labelledby="invitations-heading">
+  <section class="panel panel-padding" aria-labelledby="invitations-heading">
     <h2 id="invitations-heading" class="h5 mb-3">Convites</h2>
     {% if invitations %}
-      <div class="table-responsive">
-        <table class="table align-middle mb-0">
+      <div class="table-responsive table-scroll" role="region" aria-labelledby="invitations-heading" tabindex="0">
+        <table class="table data-table align-middle mb-0">
           <thead><tr><th scope="col">E-mail</th><th scope="col">Situação</th><th scope="col">Expira em</th><th scope="col">Ações</th></tr></thead>
           <tbody>
             {% for invitation in invitations %}
               <tr>
                 <td class="text-break">{{ invitation.email }}</td>
-                <td>{% if invitation.is_expired %}Expirado{% else %}Pendente{% endif %}</td>
-                <td class="text-nowrap">{{ invitation.expires_at|date:"d/m/Y H:i" }}</td>
+                <td>
+                  {% if invitation.is_expired %}
+                    {% include "components/indicator.html" with label="Expirado" style="indicator-overdue" only %}
+                  {% else %}
+                    {% include "components/indicator.html" with label="Pendente" style="indicator-waiting" only %}
+                  {% endif %}
+                </td>
+                <td class="date-column">{{ invitation.expires_at|date:"d/m/Y H:i" }}</td>
                 <td>
                   <div class="d-flex flex-wrap gap-2">
                     <form method="post" action="{% url 'organizations:send_invitation' organization.pk %}">
                       {% csrf_token %}
                       <input type="hidden" name="email" value="{{ invitation.email }}">
-                      <button class="btn btn-sm btn-outline-primary text-nowrap" type="submit" aria-label="Emitir novo convite para {{ invitation.email }}">Emitir novo</button>
+                      <button class="btn btn-sm btn-outline-secondary" type="submit" aria-label="Emitir novo convite para {{ invitation.email }}">Emitir novo</button>
                     </form>
                     <form method="post" action="{% url 'organizations:cancel_invitation' organization.pk invitation.pk %}">
                       {% csrf_token %}
-                      <button class="btn btn-sm btn-outline-secondary" type="submit" aria-label="Cancelar convite para {{ invitation.email }}">Cancelar</button>
+                      <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Cancelar convite para {{ invitation.email }}">Cancelar</button>
                     </form>
                   </div>
                 </td>

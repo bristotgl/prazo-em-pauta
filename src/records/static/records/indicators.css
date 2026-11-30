@@ -1,4 +1,24 @@
-.record-status-responded {
-  color: #4c287c;
-  background-color: #f0e6fa;
+.status-indicator {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: .3rem;
+  padding: .2rem .55rem;
+  border-radius: 1rem;
+  font-size: .875rem;
+  line-height: 1.25;
+  font-weight: 650;
+  text-wrap: pretty;
 }
+.indicator-neutral { background: #edf0ec; color: #434f44; }
+.indicator-waiting { background: #e9f0fa; color: #234e78; }
+.indicator-responded { background: #f0e6fa; color: #4c287c; }
+.indicator-completed { background: #e5f2e9; color: #235339; }
+.indicator-overdue {
+  background: var(--danger-tint);
+  color: var(--danger-ink);
+  box-shadow: inset 0 0 0 1px var(--danger-accent);
+}
+.indicator-overdue:hover { color: var(--danger-ink); }
+.indicator-warning { background: #fff1d4; color: #6b490a; }

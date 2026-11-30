@@ -1,0 +1,31 @@
+<span id="date-picker-format" hidden>Formato dia, mês e ano. Exemplo 25/12/2026.</span>
+<dialog id="record-date-picker" class="date-picker panel" aria-labelledby="date-picker-title">
+  <h2 id="date-picker-title" class="h5 mb-3">Selecionar data</h2>
+  <div class="date-picker-navigation">
+    <button type="button" class="btn btn-sm btn-brand-tint" data-month-step="-1" aria-label="Mês anterior">
+      <span aria-hidden="true">‹</span>
+    </button>
+    <p id="date-picker-month" class="mb-0" aria-live="polite"></p>
+    <button type="button" class="btn btn-sm btn-brand-tint" data-month-step="1" aria-label="Próximo mês">
+      <span aria-hidden="true">›</span>
+    </button>
+  </div>
+  <table class="date-picker-grid" role="grid" aria-labelledby="date-picker-month">
+    <thead>
+      <tr>
+        <th scope="col" abbr="domingo">Dom</th>
+        <th scope="col" abbr="segunda-feira">Seg</th>
+        <th scope="col" abbr="terça-feira">Ter</th>
+        <th scope="col" abbr="quarta-feira">Qua</th>
+        <th scope="col" abbr="quinta-feira">Qui</th>
+        <th scope="col" abbr="sexta-feira">Sex</th>
+        <th scope="col" abbr="sábado">Sáb</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  <div class="date-picker-footer">
+    <button type="button" class="btn btn-sm btn-brand-tint" data-choose-today>Hoje</button>
+    <form method="dialog"><button class="btn btn-sm btn-outline-secondary">Cancelar</button></form>
+  </div>
+</dialog>

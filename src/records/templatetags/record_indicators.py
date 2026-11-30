@@ -1,24 +1,24 @@
 from django import template
 
-from ..deadlines import DeadlineState
+from ..deadlines import DeadlineState, deadline_label
 from ..models import Record
 
 register = template.Library()
 
 STATUS_STYLES = {
-    Record.Status.AWAITING_RESPONSE: ("◷", "bg-primary-subtle text-primary-emphasis"),
-    Record.Status.RESPONDED: ("🗨︎", "record-status-responded"),
-    Record.Status.COMPLETED: ("✓", "bg-success-subtle text-success-emphasis"),
-    Record.Status.CLOSED_WITHOUT_RESPONSE: ("🗃︎", "bg-secondary-subtle text-secondary-emphasis"),
-    Record.Status.CANCELED: ("⊘", "bg-secondary-subtle text-secondary-emphasis"),
+    Record.Status.AWAITING_RESPONSE: ("◷", "indicator-waiting"),
+    Record.Status.RESPONDED: ("🗨︎", "indicator-responded"),
+    Record.Status.COMPLETED: ("✓", "indicator-completed"),
+    Record.Status.CLOSED_WITHOUT_RESPONSE: ("🗃︎", "indicator-neutral"),
+    Record.Status.CANCELED: ("⊘", "indicator-neutral"),
 }
 
 DEADLINE_STYLES = {
-    DeadlineState.UNSET: "bg-secondary-subtle text-secondary-emphasis",
-    DeadlineState.OVERDUE: "bg-danger-subtle text-danger-emphasis",
-    DeadlineState.DUE_TODAY: "bg-warning-subtle text-warning-emphasis",
-    DeadlineState.UPCOMING: "bg-warning-subtle text-warning-emphasis",
-    DeadlineState.FUTURE: "bg-secondary-subtle text-secondary-emphasis",
+    DeadlineState.UNSET: "indicator-neutral",
+    DeadlineState.OVERDUE: "indicator-overdue",
+    DeadlineState.DUE_TODAY: "indicator-warning",
+    DeadlineState.UPCOMING: "indicator-warning",
+    DeadlineState.FUTURE: "indicator-neutral",
 }
 
 
@@ -27,26 +27,14 @@ def deadline_style(state):
     return DEADLINE_STYLES[state]
 
 
-@register.inclusion_tag("records/indicator.html")
+@register.inclusion_tag("components/indicator.html")
 def record_status(record):
     icon, style = STATUS_STYLES[record.status]
     return {"label": record.get_status_display(), "icon": icon, "style": style}
 
 
-@register.inclusion_tag("records/indicator.html")
+@register.inclusion_tag("components/indicator.html")
 def record_deadline(record, today):
-    state = record.deadline_state
-    if state is None:
+    if record.deadline_state is None:
         return {}
-
-    if state == DeadlineState.UNSET:
-        label = "Prazo a definir"
-    elif state == DeadlineState.DUE_TODAY:
-        label = "Vence hoje"
-    else:
-        days = abs((record.due_on - today).days)
-        if state == DeadlineState.OVERDUE:
-            label = "Vencido há 1 dia" if days == 1 else f"Vencido há {days} dias"
-        else:
-            label = "Falta 1 dia" if days == 1 else f"Faltam {days} dias"
-    return {"label": label, "style": deadline_style(state)}
+    return {"label": deadline_label(record, today), "style": deadline_style(record.deadline_state)}

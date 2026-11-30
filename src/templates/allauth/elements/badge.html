@@ -1,0 +1,2 @@
+{% load allauth %}
+<span class="status-indicator {% if 'success' in attrs.tags %}indicator-completed{% elif 'warning' in attrs.tags %}indicator-warning{% else %}indicator-neutral{% endif %}"{% if attrs.title %} title="{{ attrs.title }}"{% endif %}>{% slot %}{% endslot %}</span>

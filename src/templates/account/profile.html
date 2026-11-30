@@ -3,14 +3,17 @@
 {% block head_title %}Minha conta{% endblock %}
 
 {% block content %}
-  <h1 class="h3 mb-4">Minha conta</h1>
+  <h1 class="mb-4">Minha conta</h1>
   <dl class="mb-4">
     <dt>E-mail</dt>
     <dd class="text-break">{{ user.email }}</dd>
   </dl>
   <form method="post" action="{% url 'account_profile' %}">
     {% csrf_token %}
-    {{ form.as_p }}
-    <button class="btn btn-primary" type="submit">Salvar nome</button>
+    {% include "components/compact_form_fields.html" %}
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Salvar nome</button>
+      <a class="btn btn-outline-secondary" href="{% url 'account_change_password' %}">Alterar senha</a>
+    </div>
   </form>
 {% endblock %}

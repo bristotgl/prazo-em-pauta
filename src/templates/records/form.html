@@ -1,43 +1,81 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{% if record %}Editar registro{% else %}Novo registro{% endif %} · Prazo em Pauta{% endblock %}
+{% block messages_layout %} record-editor{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'records/date-picker.css' %}">
+{% endblock %}
 
 {% block content %}
-  <div class="mx-auto" style="max-width: 52rem">
-    <h1 class="h2 mb-4">{% if record %}Editar registro{% else %}Novo registro{% endif %}</h1>
+  <div class="record-editor">
+    <header class="mb-3">
+      {% if record %}
+        <a href="{% url 'organizations:records:detail' record.organization_id record.pk %}{% querystring %}">Voltar ao registro</a>
+      {% else %}
+        <a href="{% url 'organizations:workspace' membership.organization_id %}{% querystring %}">Voltar aos prazos</a>
+      {% endif %}
+      <h1 class="mt-2 mb-0">{% if record %}Editar registro{% else %}Novo registro{% endif %}</h1>
+      {% if record %}<p class="text-body-secondary text-break m-0">{{ record }}</p>{% endif %}
+    </header>
+
     {% if current_record %}
-      <p class="alert alert-warning" role="alert">Este registro foi atualizado desde que você abriu a edição. Confira a versão atual abaixo e revise seus dados antes de salvar novamente.</p>
-      <section class="bg-body border rounded-3 p-3 p-md-4 mb-4" aria-labelledby="current-record-heading">
-        <h2 id="current-record-heading" class="h5 mb-3">Versão atual</h2>
+      <section class="panel panel-padding conflict-panel mb-3" aria-labelledby="current-record-heading">
+        <h2 id="current-record-heading" class="h5">Versão atual</h2>
+        <p role="alert">Este registro foi atualizado desde que você abriu a edição. Compare a versão atual com suas alterações antes de salvar novamente.</p>
         {% include "records/fields_snapshot.html" with record=current_record show_document=True %}
       </section>
     {% endif %}
-    <form method="post" class="bg-body border rounded-3 p-3 p-md-4">
+
+    <form method="post" class="panel panel-padding">
       {% csrf_token %}
-      {% if current_record %}<h2 class="h5 mb-3">Suas alterações</h2>{% endif %}
-      <div class="text-danger">{{ form.non_field_errors }}</div>
+      {% if current_record %}<h2 class="h5">Suas alterações</h2>{% endif %}
+      <p class="small text-body-secondary mb-3">Campos com asterisco (*) são obrigatórios.</p>
+      {{ form.non_field_errors }}
       {% for field in form.hidden_fields %}
         {{ field }}
-        {% if field.errors %}<p class="text-danger">Reabra a edição para carregar a versão atual do registro.</p>{% endif %}
+        {% if field.errors %}<p class="text-danger" role="alert">Reabra a edição para carregar a versão atual do registro.</p>{% endif %}
       {% endfor %}
-      <div class="row g-3">
-        {% for field in form.visible_fields %}
-          <div class="{% if field.name == 'notes' or field.name == 'deadline_reason' %}col-12{% else %}col-md-6{% endif %}">
-            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-            {{ field }}
-            {% if field.help_text %}<div class="form-text" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
-            {% if field.errors %}<div class="text-danger">{{ field.errors }}</div>{% endif %}
-          </div>
-        {% endfor %}
-      </div>
-      <div class="d-flex flex-wrap gap-2 mt-4">
+
+      <fieldset class="form-section required-fields">
+        <legend class="h6 mb-3">Identificação do documento</legend>
+        <div class="field-row">
+          {% include "components/field.html" with field=form.document_type %}
+          {% include "components/field.html" with field=form.document_number %}
+          {% include "components/field.html" with field=form.recipient %}
+          {% include "components/field.html" with field=form.procedure_type %}
+          {% include "components/field.html" with field=form.procedure_number %}
+        </div>
+      </fieldset>
+      <fieldset class="form-section required-fields">
+        <legend class="h6 mb-3">Acompanhamento</legend>
+        <div class="field-row">
+          {% include "components/field.html" with field=form.sent_on %}
+          {% include "components/field.html" with field=form.due_on %}
+          {% include "components/field.html" with field=form.responsible %}
+          {% if form.status %}{% include "components/field.html" with field=form.status %}{% endif %}
+          {% include "components/field.html" with field=form.response_received_on %}
+        </div>
+        {% if form.deadline_reason %}
+          {% include "components/field.html" with field=form.deadline_reason class_name="mt-3" %}
+        {% endif %}
+        {% include "components/field.html" with field=form.notes class_name="mt-3" %}
+      </fieldset>
+
+      <div class="actions mt-4">
         <button class="btn btn-primary" type="submit">{% if current_record %}Salvar após revisar{% elif record %}Salvar alterações{% else %}Cadastrar registro{% endif %}</button>
         {% if record %}
-          <a class="btn btn-outline-secondary" href="{% url 'organizations:records:detail' record.organization_id record.pk %}{% querystring %}">Voltar ao registro</a>
+          <a class="btn btn-outline-secondary" href="{% url 'organizations:records:detail' record.organization_id record.pk %}{% querystring %}">Cancelar</a>
         {% else %}
-          <a class="btn btn-outline-secondary" href="{% url 'organizations:workspace' membership.organization_id %}{% querystring %}">Voltar aos prazos</a>
+          <a class="btn btn-outline-secondary" href="{% url 'organizations:workspace' membership.organization_id %}{% querystring %}">Cancelar</a>
         {% endif %}
       </div>
     </form>
   </div>
+  {% include "records/date_picker.html" %}
+{% endblock %}
+
+{% block extra_body %}
+  <script src="{% static 'records/date-picker.js' %}" type="module"></script>
 {% endblock %}

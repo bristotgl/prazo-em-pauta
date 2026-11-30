@@ -3,7 +3,7 @@
 {% block head_title %}Confirmação de e-mail{% endblock %}
 
 {% block content %}
-  <h1 class="h3 mb-3">Confirmação de e-mail</h1>
+  <h1 class="mb-3">Confirmação de e-mail</h1>
   {% if confirmation and can_confirm %}
     <p>Confirme que <strong class="text-break">{{ email }}</strong> é o endereço da sua conta.</p>
     <form method="post" action="{% url 'account_confirm_email' confirmation.key %}">
@@ -13,6 +13,6 @@
     </form>
   {% else %}
     <p>Este link de confirmação expirou, já foi usado ou é inválido.</p>
-    <a href="{% url 'account_login' %}">Voltar para o login</a>
+    <a class="btn btn-primary" href="{% url 'account_login' %}">Voltar para o login</a>
   {% endif %}
 {% endblock %}

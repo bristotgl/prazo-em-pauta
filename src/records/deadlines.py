@@ -24,6 +24,21 @@ OVERVIEW_DEADLINE_CHOICES = (
 )
 
 
+def deadline_label(record, today):
+    state = record.deadline_state
+    if state is None:
+        return ""
+    if state == DeadlineState.UNSET:
+        return "Prazo a definir"
+    if state == DeadlineState.DUE_TODAY:
+        return "Vence hoje"
+
+    days = abs((record.due_on - today).days)
+    if state == DeadlineState.OVERDUE:
+        return "Vencido há 1 dia" if days == 1 else f"Vencido há {days} dias"
+    return "Falta 1 dia" if days == 1 else f"Faltam {days} dias"
+
+
 def with_deadline_state(records, *, today):
     return records.annotate(
         deadline_state=Case(

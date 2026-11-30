@@ -1,31 +1,49 @@
 {% load record_indicators %}
 
-<dl class="row mb-0">
+<dl class="snapshot-grid">
   {% if show_document %}
-    <dt class="col-sm-4">Documento</dt>
-    <dd class="col-sm-8 text-break">{{ record }}</dd>
+    <div>
+      <dt>Documento</dt>
+      <dd>{{ record }}</dd>
+    </div>
   {% endif %}
-  <dt class="col-sm-4">Destinatário</dt>
-  <dd class="col-sm-8 text-break">{{ record.recipient }}</dd>
-  <dt class="col-sm-4">Procedimento</dt>
-  <dd class="col-sm-8 text-break">
-    {% if record.procedure_number %}{{ record.get_procedure_type_display }} {{ record.procedure_number }}{% else %}—{% endif %}
-  </dd>
-  <dt class="col-sm-4">Data de envio</dt>
-  <dd class="col-sm-8">{{ record.sent_on|date:"d/m/Y" }}</dd>
-  <dt class="col-sm-4">Data-limite</dt>
-  <dd class="col-sm-8">
-    {% if record.due_on %}
-      <span class="me-1">{{ record.due_on|date:"d/m/Y" }}</span>
-    {% elif not show_deadline_indicator or not record.deadline_state %}
-      A definir
-    {% endif %}
-    {% if show_deadline_indicator %}{% record_deadline record today %}{% endif %}
-  </dd>
-  <dt class="col-sm-4">Data da resposta</dt>
-  <dd class="col-sm-8">{{ record.response_received_on|date:"d/m/Y"|default:"—" }}</dd>
-  <dt class="col-sm-4">Situação</dt>
-  <dd class="col-sm-8">{% record_status record %}</dd>
-  <dt class="col-sm-4">Observação</dt>
-  <dd class="col-sm-8 text-break">{{ record.notes|default:"—"|linebreaksbr }}</dd>
+  <div>
+    <dt>Destinatário</dt>
+    <dd>{{ record.recipient }}</dd>
+  </div>
+  <div>
+    <dt>Situação</dt>
+    <dd>{% record_status record %}</dd>
+  </div>
+  <div>
+    <dt>Data-limite</dt>
+    <dd class="actions">
+      {% if record.due_on %}
+        <span class="date-column">{{ record.due_on|date:"d/m/Y" }}</span>
+      {% elif not show_deadline_indicator or not record.deadline_state %}
+        A definir
+      {% endif %}
+      {% if show_deadline_indicator %}{% record_deadline record today %}{% endif %}
+    </dd>
+  </div>
+  <div>
+    <dt>Procedimento</dt>
+    <dd>{% if record.procedure_number %}{{ record.get_procedure_type_display }} {{ record.procedure_number }}{% else %}—{% endif %}</dd>
+  </div>
+  <div>
+    <dt>Responsável</dt>
+    <dd>{{ record.responsible|default:"Sem responsável" }}</dd>
+  </div>
+  <div>
+    <dt>Data de envio</dt>
+    <dd class="date-column">{{ record.sent_on|date:"d/m/Y" }}</dd>
+  </div>
+  <div>
+    <dt>Data da resposta</dt>
+    <dd class="date-column">{{ record.response_received_on|date:"d/m/Y"|default:"—" }}</dd>
+  </div>
+  <div class="snapshot-notes">
+    <dt>Observação</dt>
+    <dd>{{ record.notes|default:"—"|linebreaksbr }}</dd>
+  </div>
 </dl>

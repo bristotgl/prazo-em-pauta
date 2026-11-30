@@ -1,0 +1,63 @@
+<details class="consultation-section saved-views">
+  <summary>
+    <span>Visualizações salvas</span>
+    {% if selected_view %}<span class="saved-view-current">{{ selected_view.name }}</span>{% endif %}
+  </summary>
+  {% if saved_views %}
+    <form class="actions mb-2" method="get" action="{% url 'organizations:workspace' membership.organization_id %}" data-submit-on-select>
+      {% if filters.cleaned_data.page_size %}<input type="hidden" name="page_size" value="{{ filters.cleaned_data.page_size }}">{% endif %}
+      <label class="form-label small mb-0 align-self-center" for="saved-view-select">Visualização</label>
+      <select class="form-select form-select-sm fit-select" id="saved-view-select" name="view">
+        <option value="">Em acompanhamento</option>
+        {% for saved_view in saved_views %}
+          <option value="{{ saved_view.pk }}"{% if selected_view.pk == saved_view.pk %} selected{% endif %}>{{ saved_view.name }}</option>
+        {% endfor %}
+      </select>
+      <noscript><button class="btn btn-sm btn-outline-primary" type="submit">Abrir visualização</button></noscript>
+    </form>
+  {% endif %}
+
+  <div class="d-flex flex-wrap align-items-start gap-2">
+    <details>
+      <summary class="btn btn-sm btn-brand-tint d-inline-flex align-items-center gap-1">
+        <span class="fw-bold" aria-hidden="true">+</span>
+        <span>Salvar consulta atual</span>
+      </summary>
+      <form class="d-flex flex-wrap align-items-end gap-2 mt-2" method="post" action="{% url 'organizations:records:create_saved_view' membership.organization_id %}{% querystring %}">
+        {% csrf_token %}
+        {% for field, value in current_filters.items %}<input type="hidden" name="{{ field }}" value="{{ value }}">{% endfor %}
+        <div>
+          <label for="new-view-name" class="form-label small">Nome da visualização</label>
+          <input class="form-control form-control-sm" id="new-view-name" name="name" type="text" maxlength="100" required>
+        </div>
+        <button class="btn btn-sm btn-primary" type="submit">Salvar visualização</button>
+      </form>
+    </details>
+
+    {% if selected_view %}
+      <form method="post" action="{% url 'organizations:records:update_saved_view' membership.organization_id selected_view.pk %}{% querystring %}">
+        {% csrf_token %}
+        {% for field, value in current_filters.items %}<input type="hidden" name="{{ field }}" value="{{ value }}">{% endfor %}
+        <button class="btn btn-sm btn-outline-secondary" type="submit">Atualizar filtros desta visualização</button>
+      </form>
+      <details>
+        <summary class="btn btn-sm btn-outline-secondary">Renomear</summary>
+        <form class="d-flex flex-wrap align-items-end gap-2 mt-2" method="post" action="{% url 'organizations:records:rename_saved_view' membership.organization_id selected_view.pk %}{% querystring %}">
+          {% csrf_token %}
+          <div>
+            <label for="rename-view-name" class="form-label small">Novo nome</label>
+            <input class="form-control form-control-sm" id="rename-view-name" name="name" type="text" value="{{ selected_view.name }}" maxlength="100" required>
+          </div>
+          <button class="btn btn-sm btn-primary" type="submit">Salvar nome</button>
+        </form>
+      </details>
+      <details>
+        <summary class="btn btn-sm btn-outline-danger">Excluir</summary>
+        <form class="mt-2" method="post" action="{% url 'organizations:records:delete_saved_view' membership.organization_id selected_view.pk %}">
+          {% csrf_token %}
+          <button class="btn btn-sm btn-danger" type="submit">Confirmar exclusão</button>
+        </form>
+      </details>
+    {% endif %}
+  </div>
+</details>

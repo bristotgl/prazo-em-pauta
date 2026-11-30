@@ -4,11 +4,11 @@
 
 {% block content %}
   <a href="{% url 'organizations:workspace' record.organization_id %}{% querystring %}">Voltar aos prazos</a>
-  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 my-3">
-    <h1 class="h2 mb-0 text-break">{{ record }}</h1>
+  <div class="page-head mt-2">
+    <h1>{{ record }}</h1>
     <a class="btn btn-primary" href="{% url 'organizations:records:edit' record.organization_id record.pk %}{% querystring %}">Editar registro</a>
   </div>
-  <div class="bg-body border rounded-3 p-3 p-md-4">
+  <div class="panel panel-padding">
     {% include "records/fields_snapshot.html" with show_deadline_indicator=True %}
     <dl class="row border-top mb-0 pt-3 mt-3">
       <dt class="col-sm-4">Criado por</dt>
@@ -21,16 +21,16 @@
   <section class="mt-4" aria-labelledby="history-heading">
     <h2 id="history-heading" class="h4 mb-3">Histórico do prazo</h2>
     {% if deadline_changes %}
-      <div class="table-responsive bg-body border rounded-3">
-        <table class="table align-middle mb-0">
+      <div class="table-responsive table-scroll panel" role="region" aria-labelledby="history-heading" tabindex="0">
+        <table class="table data-table align-middle mb-0">
           <thead><tr><th scope="col">Data anterior</th><th scope="col">Nova data</th><th scope="col">Alterado por</th><th scope="col">Quando</th><th scope="col">Justificativa</th></tr></thead>
           <tbody>
             {% for change in deadline_changes %}
               <tr>
-                <td class="text-nowrap">{{ change.previous_due_on|date:"d/m/Y"|default:"A definir" }}</td>
-                <td class="text-nowrap">{{ change.new_due_on|date:"d/m/Y"|default:"A definir" }}</td>
+                <td class="date-column">{{ change.previous_due_on|date:"d/m/Y"|default:"A definir" }}</td>
+                <td class="date-column">{{ change.new_due_on|date:"d/m/Y"|default:"A definir" }}</td>
                 <td class="text-break">{{ change.changed_by.display_name|default:change.changed_by.email }}</td>
-                <td class="text-nowrap">{{ change.changed_at|date:"d/m/Y H:i" }}</td>
+                <td class="date-column">{{ change.changed_at|date:"d/m/Y H:i" }}</td>
                 <td class="text-break">{{ change.reason|default:"—" }}</td>
               </tr>
             {% endfor %}

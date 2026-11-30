@@ -1,8 +1,12 @@
 .env
 .env.*
 !/.env.example
+!/.env.production.example
 /.venv/
 /.dev-postgres/
 /.ruff_cache/
+/src/staticfiles/
 __pycache__/
 *.py[cod]
+.neon
+node_modules/

@@ -26,8 +26,8 @@ def record_overview(records, *, today):
     }
 
 
-def query_records(records, filters, *, today):
-    records = with_deadline_state(records, today=today)
+def query_records(records, filters, *, today, member_id):
+    records = with_deadline_state(records.select_related("responsible__user"), today=today)
 
     search = filters.get("search")
     if search:
@@ -36,6 +36,13 @@ def query_records(records, filters, *, today):
         )
     if recipient := filters.get("recipient"):
         records = records.filter(recipient=recipient)
+    responsible = filters.get("responsible")
+    if responsible == "mine":
+        records = records.filter(responsible_id=member_id)
+    elif responsible == "unassigned":
+        records = records.filter(responsible__isnull=True)
+    elif responsible:
+        records = records.filter(responsible_id=int(responsible))
     if deadline := filters.get("deadline"):
         records = records.filter(deadline_state=deadline)
 

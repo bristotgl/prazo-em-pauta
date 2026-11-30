@@ -1,27 +1,28 @@
-.account-panel {
-  max-width: 34rem;
-}
-
-.account-panel form label {
-  font-weight: 600;
-}
-
 .account-panel form input:not([type="hidden"], [type="checkbox"], [type="radio"]) {
   display: block;
   width: 100%;
-  margin-top: 0.25rem;
-  padding: 0.5rem 0.75rem;
+  padding: .375rem .75rem;
   color: var(--bs-body-color);
   background: var(--bs-body-bg);
-  border: 1px solid var(--bs-secondary-color);
+  border: 1px solid var(--field-border);
   border-radius: var(--bs-border-radius);
+  min-width: 0;
 }
 
-.account-panel form .errorlist {
-  color: var(--bs-danger-text-emphasis);
+.account-fields { display: grid; gap: .75rem; }
+.account-fields .field-group:has(> input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.account-fields .field-group > input[type="checkbox"] { order: -1; }
+.account-fields .field-group:has(> input[type="checkbox"]) > label { margin-bottom: 0; }
+.account-fields .helptext ul { margin-block: .25rem; }
+
+.account-panel form :is(input, textarea)[aria-invalid="true"] {
+  border-color: var(--danger-accent);
 }
 
-.account-panel form .helptext {
-  color: var(--bs-secondary-color);
-  font-size: 0.875rem;
+.account-panel form p:has([required]) > label::after {
+  content: " *";
 }

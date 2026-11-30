@@ -13,44 +13,56 @@
       referrerpolicy="no-referrer"
     >
     <link rel="stylesheet" href="{% static 'accounts/forms.css' %}">
+    <link rel="stylesheet" href="{% static 'accounts/theme.css' %}">
     <link rel="stylesheet" href="{% static 'records/indicators.css' %}">
     {% block extra_head %}{% endblock %}
   </head>
-  <body class="bg-body-tertiary">
-    <header class="bg-body border-bottom">
-      <nav class="container d-flex flex-wrap align-items-center justify-content-between gap-2 py-3" aria-label="Navegação principal">
-        <a class="text-body fw-semibold text-decoration-none" href="{% url 'home' %}">Prazo em Pauta</a>
-        <div class="d-flex flex-wrap align-items-center gap-2">
-          {% if user.is_authenticated %}
-            {% include "organizations/navigation.html" %}
-            <details class="position-relative">
-              <summary class="btn btn-sm btn-outline-secondary">Conta <span aria-hidden="true">▾</span></summary>
-              <ul class="dropdown-menu d-block position-absolute start-auto end-0 z-3 mt-2 shadow-sm">
-                <li><a class="dropdown-item" href="{% url 'account_profile' %}">Minha conta</a></li>
-                <li><a class="dropdown-item" href="{% url 'organizations:create' %}">Criar organização</a></li>
-                <li>
-                  <form method="post" action="{% url 'account_logout' %}">
-                    {% csrf_token %}
-                    <button class="dropdown-item" type="submit">Sair</button>
-                  </form>
-                </li>
-              </ul>
-            </details>
-          {% else %}
+  <body>
+    <a class="visually-hidden-focusable position-absolute z-3 bg-white p-2" href="#main-content">Ir para o conteúdo</a>
+    <header class="site-header">
+      <nav class="site-shell site-nav" aria-label="Navegação principal">
+        <a class="brand" href="{% url 'home' %}">
+          <span class="brand-mark" aria-hidden="true">✓</span>
+          <span>Prazo em Pauta</span>
+        </a>
+        {% if user.is_authenticated %}
+          {% include "organizations/navigation.html" %}
+          <details class="site-account position-relative">
+            <summary class="btn btn-sm btn-outline-secondary">Conta <span aria-hidden="true">▾</span></summary>
+            <ul class="nav-menu dropdown-menu d-block end-0 shadow-sm">
+              <li><a class="dropdown-item" href="{% url 'account_profile' %}">Minha conta</a></li>
+              <li><a class="dropdown-item" href="{% url 'organizations:create' %}">Criar organização</a></li>
+              <li>
+                <form method="post" action="{% url 'account_logout' %}">
+                  {% csrf_token %}
+                  <button class="dropdown-item" type="submit">Sair</button>
+                </form>
+              </li>
+            </ul>
+          </details>
+        {% elif request.resolver_match.url_name != 'account_login' %}
+          <div class="site-account actions">
             <a class="btn btn-sm btn-outline-secondary" href="{% url 'account_login' %}">Entrar</a>
-            <a class="btn btn-sm btn-primary" href="{% url 'account_signup' %}">Criar conta</a>
-          {% endif %}
-        </div>
+          </div>
+        {% endif %}
       </nav>
     </header>
-    <main class="container py-5">
-      {% for message in messages %}
-        {% if message.level_tag == "error" %}
-          <p class="alert alert-danger" role="alert">{{ message }}</p>
-        {% else %}
-          <p class="alert alert-info" role="status">{{ message }}</p>
-        {% endif %}
-      {% endfor %}
+    <main id="main-content" class="site-shell site-main" tabindex="-1">
+      {% if messages %}
+        <div class="page-messages{% block messages_layout %}{% endblock %}">
+          {% for message in messages %}
+            {% if message.level_tag == "error" %}
+              <p class="alert alert-danger" role="alert">{{ message }}</p>
+            {% elif message.level_tag == "warning" %}
+              <p class="alert alert-warning" role="status">{{ message }}</p>
+            {% elif message.level_tag == "success" %}
+              <p class="alert alert-success" role="status">{{ message }}</p>
+            {% else %}
+              <p class="alert alert-info" role="status">{{ message }}</p>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
       {% block main %}{% block content %}{% endblock %}{% endblock %}
     </main>
     {% block extra_body %}{% endblock %}

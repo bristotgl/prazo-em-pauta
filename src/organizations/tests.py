@@ -137,3 +137,8 @@ class OrganizationAccessTests(TestCase):
         )
         with self.assertRaises(PermissionDenied):
             administrative_view(request, member.organization_id)
+
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("organizations:members", args=[member.organization_id]))
+        self.assertContains(response, "Acesso restrito", status_code=403)
+        self.assertTemplateUsed(response, "layouts/compact.html")

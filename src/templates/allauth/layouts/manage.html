@@ -1,0 +1,7 @@
+{% extends "allauth/layouts/base.html" %}
+
+{% block compact_header %}
+  {% if user.is_authenticated %}
+    <a class="d-inline-block mb-2" href="{% url 'account_profile' %}">Voltar à minha conta</a>
+  {% endif %}
+{% endblock %}

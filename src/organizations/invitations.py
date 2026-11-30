@@ -2,6 +2,7 @@ from datetime import timedelta
 from hashlib import sha256
 from secrets import token_urlsafe
 
+from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.shortcuts import get_object_or_404
@@ -11,10 +12,16 @@ from .access import lock_managed_organization
 from .models import Invitation, Membership, Organization
 
 INVITATION_LIFETIME = timedelta(days=7)
+INVITATION_RATE_WINDOW = timedelta(hours=1)
+INVITATION_RATE_LIMIT = 30
 PENDING_INVITATION_SESSION_KEY = "pending_invitation_id"
 
 
 class AlreadyMemberError(Exception):
+    pass
+
+
+class InvitationRateLimitError(Exception):
     pass
 
 
@@ -34,16 +41,25 @@ def issue_invitation(administrator, email):
     ).exists():
         raise AlreadyMemberError
 
+    # Serialize the sender's quota even when requests target different organizations.
+    get_user_model().objects.select_for_update().only("pk").get(pk=administrator.user_id)
     now = timezone.now()
+    sent = Invitation.objects.filter(
+        sent_by_id=administrator.user_id, created_at__gte=now - INVITATION_RATE_WINDOW
+    ).count()
+    if sent >= INVITATION_RATE_LIMIT:
+        raise InvitationRateLimitError
+
     organization.invitations.pending().filter(email=email).update(canceled_at=now)
     token = token_urlsafe(32)
-    invitation = Invitation.objects.create(
+    Invitation.objects.create(
         organization=organization,
+        sent_by_id=administrator.user_id,
         email=email,
         token_digest=invitation_token_digest(token),
         expires_at=now + INVITATION_LIFETIME,
     )
-    return invitation, token
+    return token
 
 
 @transaction.atomic

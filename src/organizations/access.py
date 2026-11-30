@@ -35,12 +35,20 @@ def require_membership(user, organization_id, *, role=None):
     return membership
 
 
-def lock_managed_organization(administrator):
-    organization = get_object_or_404(
-        Organization.objects.select_for_update(), pk=administrator.organization_id
-    )
-    require_membership(administrator.user, organization.pk, role=Membership.Role.ADMINISTRATOR)
+def lock_organization(organization_id):
+    return get_object_or_404(Organization.objects.select_for_update(), pk=organization_id)
+
+
+def lock_member_organization(user, organization_id, *, role=None):
+    organization = lock_organization(organization_id)
+    require_membership(user, organization.pk, role=role)
     return organization
+
+
+def lock_managed_organization(administrator):
+    return lock_member_organization(
+        administrator.user, administrator.organization_id, role=Membership.Role.ADMINISTRATOR
+    )
 
 
 def organization_access_required(*, role=None):

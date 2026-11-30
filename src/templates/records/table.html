@@ -1,0 +1,36 @@
+{% load record_indicators %}
+
+<div class="table-responsive table-scroll" role="region" aria-labelledby="records-heading" tabindex="0">
+  <table class="table table-hover align-middle data-table record-table mb-0" aria-labelledby="records-heading">
+    <thead>
+      <tr>
+        <th scope="col">Documento</th>
+        <th scope="col">Procedimento</th>
+        <th scope="col">Destinatário</th>
+        <th scope="col">Responsável</th>
+        <th scope="col" class="date-column">Data de envio</th>
+        <th scope="col" class="date-column">Data-limite</th>
+        <th scope="col" class="indicator-column">Prazo</th>
+        <th scope="col" class="indicator-column status-column">Situação</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for record in page.object_list %}
+        <tr>
+          <th scope="row" class="text-break">
+            <a href="{% url 'organizations:records:detail' membership.organization_id record.pk %}{% querystring %}">{{ record }}</a>
+          </th>
+          <td class="text-break">
+            {% if record.procedure_number %}{{ record.get_procedure_type_display }} {{ record.procedure_number }}{% else %}—{% endif %}
+          </td>
+          <td class="text-break">{{ record.recipient }}</td>
+          <td class="text-break">{{ record.responsible|default:"Sem responsável" }}</td>
+          <td class="date-column">{{ record.sent_on|date:"d/m/Y" }}</td>
+          <td class="date-column">{{ record.due_on|date:"d/m/Y"|default:"—" }}</td>
+          <td class="indicator-column">{% if record.deadline_state %}{% record_deadline record today %}{% else %}—{% endif %}</td>
+          <td class="indicator-column">{% record_status record %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

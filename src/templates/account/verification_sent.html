@@ -3,7 +3,8 @@
 {% block head_title %}Confirme seu e-mail{% endblock %}
 
 {% block content %}
-  <h1 class="h3 mb-3">Confirme seu e-mail</h1>
+  <h1 class="mb-3">Confirme seu e-mail</h1>
   <p>Abra o link de confirmação enviado ao seu e-mail para ativar a conta.</p>
-  <p class="mb-0">Confira a pasta de spam ou <a href="{% url 'account_login' %}">tente entrar</a> para receber um novo link.</p>
+  <p class="text-body-secondary">Confira a pasta de spam. Para receber um novo link, tente entrar novamente.</p>
+  <a class="btn btn-primary" href="{% url 'account_login' %}">Voltar para o login</a>
 {% endblock %}

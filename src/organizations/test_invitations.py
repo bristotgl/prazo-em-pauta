@@ -11,7 +11,7 @@ from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from .invitations import INVITATION_LIFETIME, PENDING_INVITATION_SESSION_KEY
+from .invitations import INVITATION_LIFETIME, INVITATION_RATE_WINDOW, PENDING_INVITATION_SESSION_KEY
 from .models import Invitation, Membership, Organization
 
 
@@ -175,6 +175,29 @@ class OrganizationInvitationTests(TestCase):
         self.send_invitation(self.invited_user.email)
         failed.refresh_from_db()
         self.assertIsNotNone(failed.canceled_at)
+
+    @patch("organizations.invitations.INVITATION_RATE_LIMIT", 2)
+    def test_invitation_quota_is_shared_across_the_senders_organizations(self):
+        Membership.objects.create(
+            organization=self.other_organization,
+            user=self.admin,
+            role=Membership.Role.ADMINISTRATOR,
+        )
+        self.send_invitation(self.invited_user.email)
+        url = reverse("organizations:send_invitation", args=[self.other_organization.pk])
+        self.assertEqual(self.client.post(url, {"email": self.invited_user.email}).status_code, 302)
+        blocked = self.client.post(url, {"email": "blocked@example.test"})
+        self.assertContains(blocked, "Limite de convites atingido", status_code=429)
+        self.assertEqual(len(mail.outbox), 2)
+        self.assertEqual(Invitation.objects.filter(sent_by=self.admin).count(), 2)
+
+        Invitation.objects.update(created_at=timezone.now() - INVITATION_RATE_WINDOW)
+        self.send_invitation("available@example.test")
+
+    def test_invitation_email_does_not_include_user_supplied_organization_text(self):
+        self.send_invitation(self.invited_user.email)
+        self.assertNotIn(self.organization.name, mail.outbox[-1].body)
+        self.assertIn("O nome da organização será exibido antes do aceite", mail.outbox[-1].body)
 
     def test_member_cannot_manage_invitations_or_members(self):
         membership = Membership.objects.create(

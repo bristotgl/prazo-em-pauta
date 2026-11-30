@@ -1,8 +1,13 @@
 *
 !Dockerfile
 !requirements.txt
+!requirements-production.txt
+!deploy/
+!deploy/Caddyfile
+!deploy/postgres-init.sh
 !src/
 !src/**
+src/staticfiles/
 **/__pycache__/
 **/*.py[cod]
 **/.env

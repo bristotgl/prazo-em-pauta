@@ -1,18 +1,14 @@
 {% load record_indicators %}
 
-<section class="mb-4" aria-label="Painel de pendências">
-  <a class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 mb-3" href="{% querystring search=None recipient=None deadline=None status='active' page=None %}">
+<section class="overview-grid" aria-label="Painel de pendências">
+  <a class="overview-card indicator-neutral" href="{% querystring search=None recipient=None responsible=None deadline=None status='active' view=None order=filters.cleaned_data.order page=None %}">
     <span>Em acompanhamento</span>
-    <strong class="badge text-bg-secondary rounded-pill">{{ overview.ongoing }}</strong>
+    <strong>{{ overview.ongoing }}</strong>
   </a>
-  <div class="row g-3">
-    {% for state, label, count in overview.deadlines %}
-      <div class="col-6 col-lg-3">
-        <a class="d-flex h-100 flex-column justify-content-between gap-1 rounded-3 border p-3 text-decoration-none focus-ring {{ state|deadline_style }}" href="{% querystring search=None recipient=None deadline=state status='awaiting_response' page=None %}">
-          <span class="fw-medium">{{ label }}</span>
-          <strong class="fs-4">{{ count }}</strong>
-        </a>
-      </div>
-    {% endfor %}
-  </div>
+  {% for state, label, count in overview.deadlines %}
+    <a class="overview-card {{ state|deadline_style }}" href="{% querystring search=None recipient=None responsible=None deadline=state status='awaiting_response' view=None order=filters.cleaned_data.order page=None %}">
+      <span>{{ label }}</span>
+      <strong>{{ count }}</strong>
+    </a>
+  {% endfor %}
 </section>

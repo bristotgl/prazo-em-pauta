@@ -1,0 +1,9 @@
+{% extends "layouts/compact.html" %}
+
+{% block head_title %}Visualização indisponível{% endblock %}
+
+{% block content %}
+  <h1 class="mb-3">Visualização indisponível</h1>
+  <p>Esta visualização está indisponível para sua conta nesta organização.</p>
+  <a class="btn btn-primary" href="{% url 'organizations:workspace' membership.organization_id %}">Voltar aos prazos</a>
+{% endblock %}

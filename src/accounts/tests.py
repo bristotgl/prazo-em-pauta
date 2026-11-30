@@ -2,9 +2,11 @@ import re
 from secrets import token_urlsafe
 
 from allauth.account.models import EmailAddress
+from django.conf import settings
 from django.contrib.auth.hashers import make_password
 from django.core import mail
 from django.core.cache import cache
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
 
@@ -50,7 +52,9 @@ class AccountFlowTests(TestCase):
         self.assertRedirects(
             response, reverse("organizations:entry"), fetch_redirect_response=False
         )
-        self.assertContains(self.client.get(profile_url), self.email)
+        profile = self.client.get(profile_url)
+        self.assertContains(profile, self.email)
+        self.assertIn("no-store", profile.headers["Cache-Control"])
         response = self.client.post(
             profile_url,
             {"display_name": "Maria de Souza", "email": "outro@example.test"},
@@ -66,14 +70,21 @@ class AccountFlowTests(TestCase):
 
         response = self.client.post(reverse("account_reset_password"), {"email": self.email})
         self.assertRedirects(response, reverse("account_reset_password_done"))
+        self.assertContains(
+            self.client.get(reverse("account_reset_password_done")), "Confira seu e-mail"
+        )
         self.assertEqual(mail.outbox[-1].to, [self.email])
         reset_page = self.client.get(self.latest_email_path(), follow=True)
+        self.assertContains(reset_page, 'name="action"')
         new_password = token_urlsafe(24)
         response = self.client.post(
             reset_page.wsgi_request.get_full_path(),
             {"password1": new_password, "password2": new_password},
         )
         self.assertRedirects(response, reverse("account_reset_password_from_key_done"))
+        self.assertContains(
+            self.client.get(reverse("account_reset_password_from_key_done")), "Senha atualizada"
+        )
         self.assertTrue(User.objects.get(email=self.email).password.startswith("argon2$argon2id$"))
         self.client.post(login_url, {"login": self.email, "password": self.password})
         self.assertNotIn("_auth_user_id", self.client.session)
@@ -95,6 +106,17 @@ class AccountFlowTests(TestCase):
         self.client.post(reverse("account_profile"), {"display_name": "Nome não autorizado"})
         user.refresh_from_db()
         self.assertEqual(user.display_name, "")
+
+    def test_login_form_rejects_oversized_requests_and_uploaded_files(self):
+        url = reverse("account_login")
+        oversized = self.client.post(
+            url,
+            data="login=" + "a" * settings.DATA_UPLOAD_MAX_MEMORY_SIZE,
+            content_type="application/x-www-form-urlencoded",
+        )
+        self.assertEqual(oversized.status_code, 400)
+        upload = self.client.post(url, {"upload": SimpleUploadedFile("file.txt", b"hello")})
+        self.assertEqual(upload.status_code, 400)
 
     def test_successful_login_upgrades_an_existing_pbkdf2_hash(self):
         user = User.objects.create(

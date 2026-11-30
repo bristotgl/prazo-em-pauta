@@ -1,14 +1,12 @@
-{% extends "base.html" %}
+{% extends "layouts/compact.html" %}
 
-{% block title %}Aceitar convite · Prazo em Pauta{% endblock %}
+{% block head_title %}Aceitar convite{% endblock %}
 
 {% block content %}
-  <div class="account-panel mx-auto rounded-3 border bg-body p-4 p-md-5">
-    <h1 class="h3 mb-3">Aceitar convite</h1>
-    <p>Você foi convidado a participar de <strong class="text-break">{{ invitation.organization.name }}</strong>.</p>
-    <form method="post" action="{% url 'organizations:accept_invitation' %}">
-      {% csrf_token %}
-      <button class="btn btn-primary" type="submit">Aceitar convite</button>
-    </form>
-  </div>
+  <h1 class="mb-3">Aceitar convite</h1>
+  <p>Você foi convidado a participar de <strong class="text-break">{{ invitation.organization.name }}</strong>.</p>
+  <form method="post" action="{% url 'organizations:accept_invitation' %}">
+    {% csrf_token %}
+    <button class="btn btn-primary" type="submit">Aceitar convite</button>
+  </form>
 {% endblock %}

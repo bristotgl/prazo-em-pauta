@@ -1,8 +1,8 @@
 {% load allauth %}
 {% if attrs.href %}
-  <a class="btn btn-outline-primary" href="{{ attrs.href }}">{% slot %}{% endslot %}</a>
+  <a class="btn {% if 'cancel' in attrs.tags or 'secondary' in attrs.tags %}btn-outline-secondary{% else %}btn-outline-primary{% endif %}" href="{{ attrs.href }}">{% slot %}{% endslot %}</a>
 {% else %}
-  <button class="btn {% if 'cancel' in attrs.tags %}btn-outline-secondary{% else %}btn-primary{% endif %}"
+  <button class="btn {% if 'danger' in attrs.tags %}btn-outline-danger{% elif 'cancel' in attrs.tags or 'secondary' in attrs.tags %}btn-outline-secondary{% else %}btn-primary{% endif %}"
     type="{{ attrs.type|default:'submit' }}"
     {% if attrs.form %}form="{{ attrs.form }}"{% endif %}
     {% if attrs.id %}id="{{ attrs.id }}"{% endif %}

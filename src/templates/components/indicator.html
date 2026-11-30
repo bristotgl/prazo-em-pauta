@@ -1,0 +1,6 @@
+{% if label %}
+  <span class="status-indicator {{ style }}">
+    {% if icon %}<span aria-hidden="true">{{ icon }}</span>{% endif %}
+    <span>{{ label }}</span>
+  </span>
+{% endif %}

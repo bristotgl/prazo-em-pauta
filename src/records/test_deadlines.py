@@ -76,14 +76,14 @@ class DeadlineIndicatorTests(TestCase):
         ):
             page = self.client.get(url)
         self.assertContains(page, "Vence hoje")
-        self.assertContains(page, "bg-warning-subtle")
+        self.assertContains(page, "indicator-warning")
 
         with patch(
             "django.utils.timezone.now", return_value=datetime(2026, 12, 2, 3, 0, tzinfo=UTC)
         ):
             page = self.client.get(url)
         self.assertContains(page, "Vencido há 1 dia")
-        self.assertContains(page, "bg-danger-subtle")
+        self.assertContains(page, "indicator-overdue")
         self.assertContains(page, "Aguardando resposta")
         record.refresh_from_db()
         self.assertEqual(record.status, Record.Status.AWAITING_RESPONSE)
@@ -116,15 +116,15 @@ class DeadlineIndicatorTests(TestCase):
             for url in (workspace, detail):
                 page = self.client.get(url)
                 self.assertContains(page, "Respondido")
-                self.assertContains(page, "record-status-responded")
+                self.assertContains(page, "indicator-responded")
                 self.assertNotContains(page, "Vencido há 3 dias")
 
     def test_future_deadline_labels_use_the_expected_styles(self):
         for days, label, style in (
-            (None, "Prazo a definir", "bg-secondary-subtle"),
-            (1, "Falta 1 dia", "bg-warning-subtle"),
-            (7, "Faltam 7 dias", "bg-warning-subtle"),
-            (8, "Faltam 8 dias", "bg-secondary-subtle"),
+            (None, "Prazo a definir", "indicator-neutral"),
+            (1, "Falta 1 dia", "indicator-warning"),
+            (7, "Faltam 7 dias", "indicator-warning"),
+            (8, "Faltam 8 dias", "indicator-neutral"),
         ):
             with (
                 self.subTest(days=days),

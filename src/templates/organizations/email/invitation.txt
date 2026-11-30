@@ -1,8 +1,7 @@
-{% autoescape off %}Você recebeu um convite para participar da organização {{ invitation.organization.name }} no Prazo em Pauta.
+Você recebeu um convite para participar de uma organização no Prazo em Pauta.
 
 Abra o link e entre ou crie uma conta com este mesmo endereço para aceitar o convite.
 
 {{ invitation_url }}
 
-O convite é de uso único e expira em sete dias.
-{% endautoescape %}
+O convite é de uso único e expira em sete dias. O nome da organização será exibido antes do aceite.

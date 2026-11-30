@@ -1,5 +1,10 @@
 import os
 from pathlib import Path
+from ssl import get_default_verify_paths
+
+from django.core.exceptions import ImproperlyConfigured
+from psycopg import ProgrammingError
+from psycopg.conninfo import conninfo_to_dict
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -10,6 +15,18 @@ ALLOWED_HOSTS = [
     for host in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
     if host.strip()
 ]
+
+if os.getenv("DJANGO_HTTPS", "0") == "1":
+    # Only enable this when the reverse proxy owns the public HTTP endpoint.
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    ALLAUTH_TRUSTED_PROXY_COUNT = 1
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 60 * 60 * 24 * 7
+
+DATA_UPLOAD_MAX_MEMORY_SIZE = 64 * 1024
+DATA_UPLOAD_MAX_NUMBER_FILES = 0
 
 INSTALLED_APPS = [
     "django.contrib.auth",
@@ -65,6 +82,36 @@ DATABASES = {
     },
 }
 
+if database_url := os.getenv("DATABASE_URL"):
+    try:
+        params = conninfo_to_dict(database_url)
+    except ProgrammingError:
+        raise ImproperlyConfigured(
+            "DATABASE_URL must contain a valid PostgreSQL connection."
+        ) from None
+    host = params.pop("host", "")
+    if host.endswith(".neon.tech"):
+        params["sslmode"] = "verify-full"
+        if params.get("sslrootcert", "system") == "system":
+            # The PostgreSQL wheel can use a different OpenSSL trust path than Python.
+            system_bundle = Path("/etc/ssl/certs/ca-certificates.crt")
+            params["sslrootcert"] = get_default_verify_paths().cafile or (
+                str(system_bundle) if system_bundle.is_file() else "system"
+            )
+        params.setdefault("connect_timeout", "10")
+
+    DATABASES["default"] = {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": params.pop("dbname", ""),
+        "USER": params.pop("user", ""),
+        "PASSWORD": params.pop("password", ""),
+        "HOST": host,
+        "PORT": params.pop("port", ""),
+        "OPTIONS": params,
+        # Neon's transaction pooling cannot keep a cursor across transactions.
+        "DISABLE_SERVER_SIDE_CURSORS": host.endswith(".neon.tech") and "-pooler." in host,
+    }
+
 AUTH_USER_MODEL = "accounts.User"
 AUTHENTICATION_BACKENDS = [
     "django.contrib.auth.backends.ModelBackend",
@@ -110,4 +157,5 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

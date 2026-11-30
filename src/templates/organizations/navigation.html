@@ -1,22 +1,26 @@
 {% if active_membership %}
-  <a class="text-body fw-medium text-break text-decoration-none" href="{% url 'organizations:workspace' active_membership.organization_id %}">
-    {{ active_membership.organization.name }}
-  </a>
-{% endif %}
-
-{% if organization_memberships|length > 1 %}
-  <details class="position-relative">
-    <summary class="btn btn-sm btn-outline-secondary">Trocar organização <span aria-hidden="true">▾</span></summary>
-    <ul class="dropdown-menu d-block position-absolute start-auto end-0 z-3 mt-2 shadow-sm">
-      {% for organization_membership in organization_memberships %}
-        <li>
-          <a class="dropdown-item text-wrap text-break{% if organization_membership.pk == active_membership.pk %} active{% endif %}"
-            href="{% url 'organizations:workspace' organization_membership.organization_id %}"
-            {% if organization_membership.pk == active_membership.pk %}aria-current="true"{% endif %}>
-            {{ organization_membership.organization.name }}
-          </a>
-        </li>
-      {% endfor %}
-    </ul>
-  </details>
+  {% if organization_memberships|length > 1 %}
+    <details class="org-nav">
+      <summary class="org-control" title="Trocar organização">
+        {% include "organizations/navigation_context.html" %}
+        <span aria-hidden="true">▾</span>
+        <span class="visually-hidden">Trocar organização</span>
+      </summary>
+      <ul class="nav-menu dropdown-menu d-block start-0 shadow-sm">
+        {% for organization_membership in organization_memberships %}
+          <li>
+            <a class="dropdown-item{% if organization_membership.pk == active_membership.pk %} active{% endif %}"
+              href="{% url 'organizations:workspace' organization_membership.organization_id %}"
+              {% if organization_membership.pk == active_membership.pk %}aria-current="true"{% endif %}>
+              {{ organization_membership.organization.name }}
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </details>
+  {% else %}
+    <a class="org-nav org-control" href="{% url 'organizations:workspace' active_membership.organization_id %}">
+      {% include "organizations/navigation_context.html" %}
+    </a>
+  {% endif %}
 {% endif %}

@@ -1,0 +1,9 @@
+{% extends "layouts/compact.html" %}
+
+{% block head_title %}Página indisponível{% endblock %}
+
+{% block content %}
+  <h1 class="mb-3">Página indisponível</h1>
+  <p>Confira o endereço ou volte ao início para continuar.</p>
+  <a class="btn btn-primary" href="{% url 'home' %}">Voltar ao início</a>
+{% endblock %}

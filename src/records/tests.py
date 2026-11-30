@@ -1,3 +1,4 @@
+import csv
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from threading import Barrier
@@ -11,8 +12,8 @@ from django.urls import reverse
 
 from organizations.models import Membership, Organization
 
-from .models import DeadlineChange, Record
-from .services import StaleRecordError, update_record
+from .models import DeadlineChange, Record, SavedView
+from .services import StaleRecordError, UnavailableResponsibleError, update_record
 
 
 class RecordTests(TestCase):
@@ -32,9 +33,13 @@ class RecordTests(TestCase):
         )
         for user in (cls.member, cls.colleague, cls.outsider):
             EmailAddress.objects.create(user=user, email=user.email, primary=True, verified=True)
-        Membership.objects.create(organization=cls.organization, user=cls.member)
-        Membership.objects.create(organization=cls.organization, user=cls.colleague)
-        Membership.objects.create(
+        cls.member_membership = Membership.objects.create(
+            organization=cls.organization, user=cls.member
+        )
+        cls.colleague_membership = Membership.objects.create(
+            organization=cls.organization, user=cls.colleague
+        )
+        cls.outsider_membership = Membership.objects.create(
             organization=cls.other_organization,
             user=cls.outsider,
             role=Membership.Role.ADMINISTRATOR,
@@ -132,6 +137,19 @@ class RecordTests(TestCase):
             response.context["form"], "procedure_number", "Informe o número do procedimento."
         )
         self.assertFalse(Record.objects.exists())
+
+    def test_record_form_accepts_localized_dates_from_the_calendar(self):
+        record = self.create_record(
+            sent_on="31/01/2028", due_on="29/02/2028", response_received_on="01/02/2028"
+        )
+        self.assertEqual(record.sent_on, date(2028, 1, 31))
+        self.assertEqual(record.due_on, date(2028, 2, 29))
+        self.assertEqual(record.response_received_on, date(2028, 2, 1))
+
+    def test_missing_record_uses_the_standard_error_page(self):
+        response = self.client.get(self.record_url("detail", Record()))
+        self.assertContains(response, "Página indisponível", status_code=404)
+        self.assertTemplateUsed(response, "layouts/compact.html")
 
     def test_deadline_history_tracks_changes_and_keeps_the_optional_reason(self):
         record = self.create_record(due_on="2026-12-01")
@@ -252,14 +270,132 @@ class RecordTests(TestCase):
         self.assertEqual(record.status, Record.Status.AWAITING_RESPONSE)
         self.assertEqual(record.version, 1)
 
+    def test_responsibility_can_be_assigned_changed_and_cleared(self):
+        record = self.create_record(responsible=self.colleague_membership.pk)
+        self.assertEqual(record.responsible, self.colleague_membership)
+        self.assertContains(self.client.get(self.record_url("detail", record)), "Pessoa revisora")
+
+        for responsible in (self.member_membership.pk, ""):
+            response = self.client.post(
+                self.record_url("edit", record),
+                self.record_payload(
+                    version=record.version, status=record.status, responsible=responsible
+                ),
+            )
+            self.assertRedirects(response, self.record_url("detail", record))
+            record.refresh_from_db()
+            self.assertEqual(record.responsible_id, responsible or None)
+
+    def test_foreign_organization_member_is_not_an_assignment_option_or_valid_input(self):
+        create_url = self.record_url("create")
+        self.assertNotContains(self.client.get(create_url), self.outsider.email)
+        invalid_assignment = self.record_payload(responsible=self.outsider_membership.pk)
+        denied = self.client.post(create_url, invalid_assignment)
+        self.assertFormError(
+            denied.context["form"], "responsible", "Selecione um membro ativo desta organização."
+        )
+        self.assertFalse(Record.objects.exists())
+
+        record = self.create_record(responsible=self.colleague_membership.pk)
+        denied = self.client.post(
+            self.record_url("edit", record),
+            {**invalid_assignment, "version": record.version, "status": record.status},
+        )
+        self.assertFormError(
+            denied.context["form"], "responsible", "Selecione um membro ativo desta organização."
+        )
+        record.refresh_from_db()
+        self.assertEqual(record.responsible, self.colleague_membership)
+
+    def test_responsibility_filters_are_shared_by_the_table_saved_view_and_export(self):
+        assigned = self.create_record(responsible=self.colleague_membership.pk)
+        unassigned = self.create_record(recipient="Secretaria de Saúde")
+        workspace = reverse("organizations:workspace", args=[self.organization.pk])
+        page = self.client.get(workspace, {"responsible": self.colleague_membership.pk})
+        self.assertEqual(list(page.context["page"].object_list), [assigned])
+        self.assertEqual(page.context["overview"]["ongoing"], 2)
+        self.assertContains(page, "Pessoa revisora")
+        self.assertEqual(
+            list(
+                self.client.get(workspace, {"responsible": "unassigned"})
+                .context["page"]
+                .object_list
+            ),
+            [unassigned],
+        )
+        self.assertEqual(
+            self.client.get(workspace, {"responsible": "mine"}).context["page"].paginator.count, 0
+        )
+
+        self.client.force_login(self.colleague)
+        save = reverse("organizations:records:create_saved_view", args=[self.organization.pk])
+        self.client.post(save, {"name": "Minha fila", "responsible": "mine"})
+        view = SavedView.objects.get(owner=self.colleague)
+        self.assertEqual(view.filters["responsible"], "mine")
+        saved_page = self.client.get(workspace, {"view": view.pk})
+        self.assertEqual(list(saved_page.context["page"].object_list), [assigned])
+
+        export = reverse("organizations:records:export_csv", args=[self.organization.pk])
+        content = b"".join(self.client.get(export, {"view": view.pk}).streaming_content).decode(
+            "utf-8-sig"
+        )
+        rows = list(csv.DictReader(content.splitlines(), delimiter=";"))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["Responsável"], "Pessoa revisora")
+
+    def test_revocation_clears_assignments_and_a_stale_edit_preserves_the_record(self):
+        Membership.objects.filter(pk=self.member_membership.pk).update(
+            role=Membership.Role.ADMINISTRATOR
+        )
+        assigned = self.create_record(responsible=self.colleague_membership.pk, due_on="2026-12-10")
+        unassigned = self.create_record(recipient="Secretaria de Saúde")
+        rejected_assignment = Record.objects.get(pk=unassigned.pk)
+        rejected_assignment.responsible = self.colleague_membership
+        draft = self.record_payload(
+            version=assigned.version,
+            status=assigned.status,
+            responsible=self.colleague_membership.pk,
+            due_on="2026-12-10",
+        )
+        revoke = reverse(
+            "organizations:revoke_membership",
+            args=[self.organization.pk, self.colleague_membership.pk],
+        )
+        self.assertEqual(self.client.post(revoke).status_code, 302)
+
+        assigned.refresh_from_db()
+        self.assertIsNone(assigned.responsible)
+        self.assertEqual(assigned.due_on, date(2026, 12, 10))
+        self.assertEqual(assigned.version, 2)
+        self.assertFalse(assigned.deadline_changes.exists())
+        page = self.client.post(self.record_url("edit", assigned), draft)
+        self.assertContains(page, "Este registro foi atualizado", status_code=409)
+        self.assertContains(page, "Sem responsável", status_code=409)
+        self.assertNotContains(
+            self.client.get(self.record_url("edit", assigned)), self.colleague.email
+        )
+
+        with self.assertRaises(UnavailableResponsibleError):
+            update_record(
+                rejected_assignment,
+                user=self.member,
+                expected_version=unassigned.version,
+                deadline_reason="",
+            )
+        unassigned.refresh_from_db()
+        self.assertIsNone(unassigned.responsible)
+
 
 class ConcurrentRecordTests(TransactionTestCase):
     def test_only_one_of_two_concurrent_updates_to_the_same_version_is_saved(self):
         user_model = get_user_model()
         author = user_model.objects.create_user(username="author")
         colleague = user_model.objects.create_user(username="colleague")
+        organization = Organization.objects.create(name="Equipe Alfa")
+        for user in (author, colleague):
+            Membership.objects.create(organization=organization, user=user)
         record = Record.objects.create(
-            organization=Organization.objects.create(name="Equipe Alfa"),
+            organization=organization,
             document_type=Record.DocumentType.OFFICIAL_LETTER,
             document_number="007/2026",
             recipient="Secretaria de Educação",

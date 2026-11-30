@@ -31,6 +31,14 @@ class Record(models.Model):
     )
     procedure_number = models.CharField("número do procedimento", max_length=100, blank=True)
     recipient = models.CharField("destinatário", max_length=200)
+    responsible = models.ForeignKey(
+        "organizations.Membership",
+        on_delete=models.SET_NULL,
+        related_name="assigned_records",
+        null=True,
+        blank=True,
+        verbose_name="responsável",
+    )
     sent_on = models.DateField("data de envio")
     due_on = models.DateField("data-limite", null=True, blank=True)
     response_received_on = models.DateField("data da resposta", null=True, blank=True)
@@ -72,3 +80,25 @@ class DeadlineChange(models.Model):
     )
     changed_at = models.DateTimeField(auto_now_add=True)
     reason = models.CharField(max_length=300, blank=True)
+
+
+class SavedView(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    organization = models.ForeignKey(
+        "organizations.Organization", on_delete=models.CASCADE, related_name="saved_views"
+    )
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="saved_views"
+    )
+    name = models.CharField(max_length=100)
+    filters = models.JSONField(default=dict)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organization", "owner", "name"], name="unique_owner_saved_view_name"
+            ),
+        ]
+
+    def __str__(self):
+        return self.name

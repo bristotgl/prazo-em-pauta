@@ -12,9 +12,11 @@ Implemente as features na ordem abaixo. Cada item pode virar uma tarefa própria
 - [x] F06 Indicadores de situação e prazo
 - [x] F07 Tabela, busca, filtros e paginação
 - [x] F08 Painel de pendências
-- [ ] F09 Visualizações salvas
-- [ ] F10 Exportação em CSV
-- [ ] F11 Demonstração hospedada
+- [x] F09 Visualizações salvas
+- [x] F10 Exportação em CSV
+- [x] F11 Atribuição de responsáveis
+- [x] F12 Refinamento visual e usabilidade
+- [ ] F13 Demonstração hospedada
 
 ## F01 Base do projeto e ambiente local
 
@@ -165,9 +167,68 @@ Depende de F07.
 
 - Uma consulta com 137 resultados exporta os 137 registros, inclusive se a pessoa está na segunda página. O arquivo contém apenas linhas autorizadas da organização ativa.
 
-## F11 Demonstração hospedada
+## F11 Atribuição de responsáveis
 
-Depende de F01 a F10.
+Depende de F04, F05, F07, F09 e F10.
+
+**Requisitos**
+
+- Permitir que membros e administradores atribuam, troquem ou removam o **Responsável** pelo cadastro e pela edição. A atribuição é opcional e aceita somente pessoas com vínculo ativo na organização do registro.
+- Exibir o responsável na tabela, no detalhe e no CSV. Continuar permitindo a consulta e edição pelos membros da organização segundo as permissões existentes.
+- Permitir filtrar por uma pessoa, por **Meus registros** ou por **Sem responsável**. Incluir esse filtro nas visualizações salvas e na exportação e preservar o panorama geral do painel.
+- Manter os registros existentes como **Sem responsável** até uma atribuição. Ao revogar um vínculo, limpar suas atribuições na mesma operação, preservando os registros e os prazos.
+
+**Aceite**
+
+- Uma pessoa atribui um ofício a um colega da organização. O colega o encontra em **Meus registros**, e o nome aparece no detalhe e no CSV. Uma conta de outra organização fica fora do seletor e o servidor bloqueia essa atribuição.
+- A revogação remove a atribuição e mantém o ofício disponível para redistribuição. Uma edição aberta antes da revogação recebe o aviso de versão desatualizada.
+
+## F12 Refinamento visual e usabilidade
+
+Depende de F01 a F11. A tela **Prazos** é a referência para aplicar o padrão visual às demais telas do MVP.
+
+### Padrão visual
+
+- Usar `#9dc44d` na marca e nas ações principais, com texto escuro `#18230e` sobre esse verde (contraste de 8,12:1). Usar fundo neutro claro, superfícies brancas, bordas discretas e um verde mais escuro para links e foco sobre fundos claros.
+- Usar o vermelho institucional `#cb2229` nas bordas dos indicadores de prazo vencido e dos erros, e nas ações destrutivas. Usar texto vermelho escuro sobre os fundos vermelhos claros.
+- Definir no tema compartilhado a escala de títulos, os espaçamentos e os estados de botões, links, campos, etiquetas e mensagens. Usar largura mais ampla para consultas com tabelas e largura contida para formulários, com margens alinhadas em cada tela.
+- Dar maior peso à ação principal de cada tela. Usar botões secundários para ações de apoio e tratamento distinto para ações destrutivas. Usar cores semânticas consistentes entre o painel, a tabela e o detalhe. Situação e prazo têm rótulos explícitos, com ícones complementares quando ajudarem na leitura.
+
+### Cabeçalho e navegação
+
+- Dar à marca **Prazo em Pauta** o maior destaque tipográfico do cabeçalho. Agrupar o nome ativo e a etiqueta neutra **Membro** ou **Administrador** sob o rótulo **Organização**. Manter o menu **Conta** à direita.
+- Com várias organizações, o bloco abre o seletor e identifica a organização atual. Com uma só, o nome leva a **Prazos**. Ao trocar, atualizar juntos o nome e o papel. Em telas estreitas, acomodar o bloco em uma segunda linha e permitir a quebra de nomes longos.
+
+### Organização das telas
+
+| Tela | Requisitos |
+| --- | --- |
+| **Prazos** | Destacar **Novo registro**. Tratar **Exportar CSV** e **Membros e convites** como ações secundárias. Manter os atalhos do painel em um resumo compacto acima da consulta. Aproximar visualizações salvas, filtros e tabela, com bordas e larguras alinhadas. |
+| **Consulta de registros** | Manter **Busca** e **Situação** visíveis. Agrupar **Destinatário**, **Prazo** e **Responsável** em **Mais filtros**, com indicação quando estiverem em uso. Posicionar **Ordenar por** perto dos resultados e **Registros por página** junto à paginação. Atualizar a consulta ao mudar uma opção, inclusive a visualização salva, e oferecer envio manual sem JavaScript. Preservar a consulta ao abrir um registro e retornar. |
+| **Tabela de prazos** | Destacar o documento como link. Alinhar texto à esquerda, formatar datas de modo uniforme e centralizar os títulos e as células de **Prazo** e **Situação**. Usar espaçamento igual nas etiquetas e permitir a quebra de rótulos como **Encerrado sem resposta**. Distinguir uma organização sem registros de uma consulta sem resultados, com ações para cadastrar ou limpar filtros, respectivamente. |
+| **Detalhe, cadastro e edição** | Priorizar a identificação do documento, o destinatário, a situação e a data-limite. Agrupar campos de identificação e de acompanhamento. Oferecer calendário com o tema do site e digitação de datas em `DD/MM/AAAA`, com os campos nativos disponíveis sem JavaScript. Colocar o histórico do prazo depois dos dados atuais. Diferenciar **Versão atual** e **Suas alterações** quando houver conflito de edição. |
+| **Entrada, conta e acesso à organização** | Aplicar o mesmo layout compacto ao login, cadastro, recuperação de senha, confirmação de e-mail, perfil, criação de organização e aceite de convite. Destacar a ação que resolve cada etapa e indicar o caminho de volta em telas de acesso ou convite indisponível. |
+| **Membros e convites** | Organizar **Convidar pessoa**, **Membros** e **Convites** em seções distintas. Manter ações junto à pessoa ou ao e-mail correspondente, identificar a própria conta e diferenciar **Revogar acesso** de **Salvar** o perfil. |
+
+### Responsividade e acessibilidade
+
+- Empilhar controles quando o espaço for insuficiente. Manter a rolagem horizontal dentro das tabelas que precisam dela, com contêiner identificado e acessível por teclado. Permitir a quebra de nomes, e-mails e rótulos longos. [Refluxo de conteúdo](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html).
+- Garantir contraste de pelo menos 4,5:1 para texto normal, foco visível e ordem de tabulação coerente com a leitura. Usar rótulos visíveis nos campos, indicar os de preenchimento obrigatório e associar instruções e mensagens de erro aos respectivos controles. [Contraste mínimo](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html), [foco visível](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html), [rótulos e instruções](https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html) e [uso de cores](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html).
+
+### Critérios de aceite
+
+- Revisar as telas com dados fictícios a 360, 768 e 1440 pixels, além de verificar o refluxo a 320 pixels CSS. Conferir nomes e e-mails longos, etiquetas centralizadas e legíveis e ausência de rolagem horizontal da página.
+- Navegar por teclado pelo cabeçalho, seletor de organizações, menu **Conta**, filtros, visualizações salvas, tabela, paginação e formulários. Identificar o foco, os filtros ativos e as mensagens de erro e confirmação ao executar os fluxos.
+- Trocar entre organizações em que a conta tem papéis diferentes e conferir o nome, a etiqueta de papel e a disponibilidade de **Membros e convites**. Conferir a apresentação da própria conta e as ações disponíveis para outros membros.
+- Validar busca, filtros, visualizações salvas, ordenação, paginação, cadastro, edição, atribuição e exportação. Incluir estados sem registros e sem resultados, erro de campo, conflito de edição e convite indisponível.
+
+### Validação da entrega
+
+As telas e os estados de erro foram conferidos no Chrome a 320, 360, 768 e 1440 pixels com dados fictícios. A validação incluiu navegação por teclado, troca de organização, calendário e atualização dos filtros. O envio manual dos filtros e os campos nativos de data foram conferidos com JavaScript desativado. Os 58 testes com PostgreSQL passaram no fechamento da F12.
+
+## F13 Demonstração hospedada
+
+Depende de F01 a F12.
 
 **Requisitos**
 
@@ -179,6 +240,10 @@ Depende de F01 a F10.
 
 - A aplicação hospedada é acessível por HTTPS. Confirmação de e-mail, recuperação de senha e convites funcionam no ambiente publicado.
 - O fluxo completo, da criação da organização à exportação, funciona com dados fictícios. Uma conta de outra organização fica sem acesso aos registros e à exportação fora do seu vínculo.
+
+**Andamento**
+
+A configuração e a carga de demonstração estão disponíveis no [guia de implantação](deploy/README.md). A validação local com Podman Compose confirmou HTTPS com a autoridade local do Caddy, SMTP de teste, isolamento entre organizações, exportação e restauração do PostgreSQL. Os 60 testes com PostgreSQL passaram. A publicação e o aceite no endereço público dependem de servidor, domínio e SMTP.
 
 ## Preparação para uso com dados reais
 

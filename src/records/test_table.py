@@ -1,3 +1,5 @@
+import codecs
+import csv
 import re
 from datetime import date, timedelta
 from html import unescape
@@ -6,14 +8,14 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 
 from allauth.account.models import EmailAddress
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils.html import escape
 
 from organizations.models import Membership, Organization
 
 from .deadlines import DeadlineState
-from .models import Record
+from .models import Record, SavedView
 
 
 class RecordsTableTests(TestCase):
@@ -264,3 +266,124 @@ class RecordsTableTests(TestCase):
         self.assertEqual(filtered.context["page"].number, 1)
         self.assertEqual(list(filtered.context["page"].object_list), [overdue])
         self.assertEqual(filtered.context["overview"], page.context["overview"])
+
+    def read_export(self, response):
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers["Content-Type"], "text/csv; charset=utf-8")
+        self.assertEqual(
+            response.headers["Content-Disposition"], 'attachment; filename="prazos.csv"'
+        )
+        self.assertIn("no-store", response.headers["Cache-Control"])
+        content = b"".join(response.streaming_content)
+        self.assertTrue(content.startswith(codecs.BOM_UTF8))
+        return list(
+            csv.reader(content.decode("utf-8-sig").splitlines(keepends=True), delimiter=";")
+        )
+
+    def test_csv_exports_all_filtered_pages_in_the_current_order(self):
+        start = date(2026, 1, 1)
+        Record.objects.bulk_create(
+            [
+                self.make_record(f"LOTE-{index:04d}", sent_on=start + timedelta(days=index))
+                for index in range(137)
+            ]
+        )
+        self.create_record("OUTRO")
+        self.create_record("LOTE-EXTERNO", organization=self.other_organization)
+        self.create_record("LOTE-ENCERRADO", status=Record.Status.COMPLETED)
+        filters = {"search": "LOTE", "order": "newest_sent", "page": 2, "page_size": 25}
+        url = reverse("organizations:records:export_csv", args=[self.organization.pk])
+        table = self.client.get(self.workspace_url, filters)
+        self.assertContains(
+            table, f'href="{url}?search=LOTE&amp;order=newest_sent&amp;page_size=25"'
+        )
+        rows = self.read_export(self.client.get(url, filters))
+        self.assertEqual(
+            rows[0],
+            [
+                "Documento",
+                "Procedimento",
+                "Destinatário",
+                "Responsável",
+                "Data de envio",
+                "Data-limite",
+                "Prazo",
+                "Situação",
+            ],
+        )
+        self.assertEqual(
+            [row[0] for row in rows[1:]],
+            [f"Ofício LOTE-{index:04d}" for index in reversed(range(137))],
+        )
+
+    def test_csv_reuses_saved_filters_and_explicit_overrides(self):
+        self.create_record(
+            "0007",
+            procedure_type=Record.ProcedureType.FACT_NOTICE,
+            procedure_number="0009",
+            recipient='Secretaria de Educação; "Anexo"',
+            due_on=date(2026, 11, 30),
+        )
+        self.create_record("0012")
+        saved = SavedView.objects.create(
+            organization=self.organization,
+            owner=self.member,
+            name="Ofício 7",
+            filters={"search": "0007"},
+        )
+        url = reverse("organizations:records:export_csv", args=[self.organization.pk])
+        with patch("django.utils.timezone.localdate", return_value=date(2026, 11, 30)):
+            rows = self.read_export(self.client.get(url, {"view": saved.pk}))
+            overridden = self.read_export(
+                self.client.get(url, {"view": saved.pk, "search": "0012"})
+            )
+        self.assertEqual(
+            rows[1:],
+            [
+                [
+                    "Ofício 0007",
+                    "Notícia de Fato 0009",
+                    'Secretaria de Educação; "Anexo"',
+                    "",
+                    "29/11/2026",
+                    "30/11/2026",
+                    "Vence hoje",
+                    "Aguardando resposta",
+                ]
+            ],
+        )
+        self.assertEqual([row[0] for row in overridden[1:]], ["Ofício 0012"])
+
+    def test_csv_guards_spreadsheet_cells_and_rejects_unauthorized_downloads(self):
+        recipient = "=1+1"
+        self.create_record("PROTEGIDO", recipient=recipient)
+        private = SavedView.objects.create(
+            organization=self.organization,
+            owner=self.member,
+            name="Privada",
+            filters={"search": "PROTEGIDO"},
+        )
+        url = reverse("organizations:records:export_csv", args=[self.organization.pk])
+        self.assertEqual(self.read_export(self.client.get(url))[1][2], "\t" + recipient)
+        self.assertEqual(
+            len(self.read_export(self.client.get(url, {"search": "sem-resultados"}))), 1
+        )
+
+        outsider = get_user_model().objects.create_user(
+            username="outsider", email="outsider@example.test"
+        )
+        EmailAddress.objects.create(
+            user=outsider, email=outsider.email, verified=True, primary=True
+        )
+        outsider_client = Client()
+        outsider_client.force_login(outsider)
+        self.assertContains(outsider_client.get(url), "Organização indisponível", status_code=404)
+        Membership.objects.create(
+            organization=self.organization, user=outsider, role=Membership.Role.ADMINISTRATOR
+        )
+        self.assertContains(
+            outsider_client.get(url, {"view": private.pk}),
+            "Visualização indisponível",
+            status_code=404,
+        )
+        self.assertEqual(self.read_export(outsider_client.get(url))[1][0], "Ofício PROTEGIDO")

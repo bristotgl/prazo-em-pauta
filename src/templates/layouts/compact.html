@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}{% block head_title %}Conta{% endblock %} · Prazo em Pauta{% endblock %}
+{% block messages_layout %} account-panel{% endblock %}
+
+{% block main %}
+  <div class="account-panel panel panel-padding">
+    {% block compact_header %}{% endblock %}
+    {% block content %}{% endblock %}
+  </div>
+{% endblock %}

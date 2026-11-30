@@ -1,6 +1,12 @@
-{% extends "base.html" %}
+{% extends "layouts/compact.html" %}
+
+{% block title %}Prazo em Pauta{% endblock %}
 
 {% block content %}
-  <h1>Prazo em Pauta</h1>
-  <p class="lead">Acompanhamento de prazos de ofícios e recursos.</p>
+  <h1 class="mb-3">Prazo em Pauta</h1>
+  <p class="text-body-secondary">Acompanhe os prazos de ofícios e recursos da sua organização.</p>
+  <div class="actions">
+    <a class="btn btn-primary" href="{% url 'account_login' %}">Entrar</a>
+    <a class="btn btn-outline-secondary" href="{% url 'account_signup' %}">Criar conta</a>
+  </div>
 {% endblock %}

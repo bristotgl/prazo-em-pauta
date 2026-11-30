@@ -41,6 +41,9 @@ class Membership(models.Model):
     def is_administrator(self):
         return self.role == self.Role.ADMINISTRATOR
 
+    def __str__(self):
+        return self.user.display_name or self.user.email
+
 
 class InvitationQuerySet(models.QuerySet):
     def pending(self):
@@ -55,6 +58,14 @@ class Invitation(models.Model):
         Organization, on_delete=models.CASCADE, related_name="invitations"
     )
     email = models.EmailField(max_length=320)
+    sent_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="sent_invitations",
+        db_index=False,
+    )
     token_digest = models.CharField(max_length=64, unique=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField()
@@ -64,6 +75,7 @@ class Invitation(models.Model):
     objects = InvitationQuerySet.as_manager()
 
     class Meta:
+        indexes = [models.Index(fields=["sent_by", "created_at"], name="invite_sender_created_idx")]
         constraints = [
             models.UniqueConstraint(
                 fields=["organization", "email"],

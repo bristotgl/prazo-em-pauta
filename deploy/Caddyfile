@@ -1,0 +1,15 @@
+{$APP_DOMAIN} {
+	encode zstd gzip
+
+	handle_path /static/* {
+		root * /srv/static
+		file_server
+	}
+
+	handle {
+		request_body {
+			max_size 64KiB
+		}
+		reverse_proxy web:8000
+	}
+}
