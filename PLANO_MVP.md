@@ -7,8 +7,8 @@ Implemente as features na ordem abaixo. Cada item pode virar uma tarefa própria
 - [x] F01 Base do projeto e ambiente local
 - [x] F02 Cadastro, login e conta pessoal
 - [x] F03 Criação e acesso a organizações
-- [ ] F04 Convites e gestão de membros
-- [ ] F05 Cadastro e edição de ofícios e recursos
+- [x] F04 Convites e gestão de membros
+- [x] F05 Cadastro e edição de ofícios e recursos
 - [ ] F06 Indicadores de situação e prazo
 - [ ] F07 Tabela, busca, filtros e paginação
 - [ ] F08 Painel de pendências
@@ -66,7 +66,7 @@ Depende de F03.
 
 - Criar a tela **Membros e convites** para administradores da organização ativa. Permitir convidar por e-mail, ver convites pendentes, cancelar ou emitir novo convite, alterar perfis e revogar acessos.
 - Usar convites de uso único, com expiração. Manter o fluxo do convite durante o login ou cadastro e aceitar somente com o endereço convidado confirmado. O aceite cria o vínculo sem duplicá-lo.
-- Preservar ao menos um administrador em cada organização. Aplicar revogações na próxima operação do usuário, inclusive com uma página aberta.
+- Permitir que somente outro administrador da mesma organização altere o perfil de um administrador ou revogue seu acesso. Preservar ao menos um administrador e aplicar revogações na próxima operação da pessoa, inclusive com uma página aberta.
 
 **Aceite**
 

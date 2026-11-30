@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     "allauth.account",
     "accounts",
     "organizations",
+    "records",
 ]
 
 MIDDLEWARE = [

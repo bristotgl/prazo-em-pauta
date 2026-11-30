@@ -81,23 +81,34 @@ class OrganizationAccessTests(TestCase):
 
         self.assertFalse(Organization.objects.exists())
 
-    def test_direct_links_reject_missing_or_revoked_membership(self):
+    def test_direct_link_without_membership_shows_application_page(self):
         active = self.add_membership("Equipe A")
         self.client.force_login(self.user)
         self.client.get(self.workspace_url(active.organization))
 
         other = Organization.objects.create(name="Equipe privada")
         response = self.client.get(self.workspace_url(other))
-        self.assertEqual(response.status_code, 404)
+        self.assertContains(response, "Organização indisponível", status_code=404)
         self.assertNotContains(response, other.name, status_code=404)
         self.assertEqual(
             self.client.session[ACTIVE_ORGANIZATION_SESSION_KEY], str(active.organization_id)
         )
 
-        active.delete()
-        self.assertEqual(self.client.get(self.workspace_url(active.organization)).status_code, 404)
-        self.assertRedirects(
-            self.client.get(reverse("organizations:entry")), reverse("organizations:create")
+    def test_refresh_after_revocation_opens_another_accessible_organization(self):
+        removed = self.add_membership("Equipe revogada")
+        remaining = self.add_membership("Equipe disponível")
+        self.client.force_login(self.user)
+        removed_url = self.workspace_url(removed.organization)
+        self.assertIn("no-store", self.client.get(removed_url).headers["Cache-Control"])
+
+        removed.delete()
+        response = self.client.get(removed_url, follow=True)
+
+        self.assertRedirects(response, self.workspace_url(remaining.organization))
+        self.assertContains(response, "Seu acesso a essa organização não está mais disponível.")
+        self.assertNotContains(response, "Equipe revogada")
+        self.assertContains(
+            self.client.get(removed_url), "Organização indisponível", status_code=404
         )
 
     def test_unverified_account_cannot_create_or_open_an_organization(self):

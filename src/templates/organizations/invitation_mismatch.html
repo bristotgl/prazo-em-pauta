@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}E-mail diferente do convite · Prazo em Pauta{% endblock %}
+
+{% block content %}
+  <div class="account-panel mx-auto rounded-3 border bg-body p-4 p-md-5">
+    <h1 class="h3 mb-3">Use o e-mail convidado</h1>
+    <p>Saia desta conta e abra novamente o link do convite. Entre ou crie uma conta com o endereço que recebeu a mensagem.</p>
+    <form method="post" action="{% url 'account_logout' %}">
+      {% csrf_token %}
+      <button class="btn btn-outline-secondary" type="submit">Sair</button>
+    </form>
+  </div>
+{% endblock %}

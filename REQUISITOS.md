@@ -28,7 +28,8 @@ As senhas de usuários são armazenadas como hashes Argon2id com salt aleatório
 | Administrador | Tem as permissões de membro e pode convidar pessoas, revogar acessos e indicar outro administrador. |
 
 - Cada organização mantém ao menos um administrador. O papel é definido por organização, portanto a mesma pessoa pode ser administradora em uma e membro em outra.
-- Um convite é de uso único, expira e pode ser cancelado antes do aceite. Para aceitá-lo, a pessoa precisa ter confirmado o endereço de e-mail convidado. O administrador pode emitir um novo convite quando necessário.
+- Somente outro administrador da mesma organização pode alterar o perfil de um administrador ou revogar seu acesso.
+- Um convite é de uso único, expira em sete dias e pode ser cancelado antes do aceite. Para aceitá-lo, a pessoa precisa ter confirmado o endereço de e-mail convidado. Emitir um novo convite para o mesmo endereço substitui o link anterior.
 - Uma conta pode participar de várias organizações. O seletor aparece quando há mais de uma disponível.
 - O servidor verifica o vínculo e as permissões na organização em cada operação, incluindo abertura por link direto, busca, edição e exportação.
 - A revogação de acesso vale na próxima operação, mesmo se a pessoa ainda estiver com a página aberta.
@@ -120,7 +121,7 @@ Uma visualização **Vencidos sem resposta** pode combinar `Prazo vencido` e `Ag
 | --- | --- |
 | Uma pessoa cria uma organização e convida uma colega. | A criadora é administradora. Após aceitar o convite, a colega vê e pode atualizar a mesma tabela. |
 | Uma pessoa de outra organização abre o link direto de um registro ou tenta consultá-lo. | O registro fica inacessível. Busca e exportação respeitam o mesmo limite. |
-| O administrador revoga o acesso de alguém que está com a tabela aberta. | A próxima consulta ou alteração dessa pessoa é bloqueada. |
+| O administrador revoga o acesso de alguém que está com a tabela aberta. | A próxima consulta ou alteração é bloqueada. Ao atualizar a página da organização ativa, a pessoa recebe um aviso e volta a uma organização disponível ou à tela de criação. |
 | Um ofício chega ao vencimento e passa da data-limite. | O indicador passa de `Vence hoje` a `Vencido`, preservando a situação escolhida pela equipe. |
 | Um registro está `Aguardando resposta` e venceu há três dias. | A coluna **Situação** mostra `Aguardando resposta` com o ícone de relógio. A coluna **Prazo** mostra `Vencido há 3 dias` em vermelho. Os dois rótulos identificam as condições mesmo sem cor. |
 | O mesmo ofício aguarda resposta de dois órgãos. | Registrar a resposta de um órgão deixa a outra entrada em acompanhamento. |

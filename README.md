@@ -84,6 +84,8 @@ Para validar o fluxo local, abra [a página inicial](http://127.0.0.1:8000), esc
 
 Para enviar por SMTP, configure `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` e `DEFAULT_FROM_EMAIL` no ambiente. Use `EMAIL_USE_TLS=1` para STARTTLS ou `EMAIL_USE_TLS=0` e `EMAIL_USE_SSL=1` para TLS implícito, conforme o provedor.
 
+Para testar um convite, abra **Membros e convites** como administrador. Em desenvolvimento, procure o link `/organizations/invitations/open/` nos logs. Abra-o em uma janela privativa ou em outro perfil de navegador para entrar com o e-mail convidado. Se criar uma conta, confirme também o endereço antes de aceitar.
+
 Execute `podman compose exec web python manage.py test accounts` para testar a confirmação de e-mail, o perfil e a recuperação de senha. Na Distrobox, use `python src/manage.py test accounts`.
 
 ## Senhas e credenciais
