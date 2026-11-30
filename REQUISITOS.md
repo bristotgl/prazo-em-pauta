@@ -12,12 +12,15 @@ O projeto é uma iniciativa open-source, motivada por um pedido informal de uma 
 
 - O mantenedor do projeto hospeda uma aplicação web com suporte a múltiplas organizações. Os usuários acessam pelo navegador, sem instalação em cada computador.
 - O código-fonte será público. As contas, credenciais e informações cadastradas ficam no ambiente de hospedagem, com acesso restrito.
+- Chaves de API, chaves de assinatura, senhas do banco e credenciais de e-mail são fornecidas pela configuração privada de cada ambiente. O repositório publica apenas os nomes das variáveis e um modelo sem valores secretos.
 - A demonstração usa dados fictícios. Antes de usar registros reais, é preciso alinhar com a Defensoria a hospedagem, o acesso, a manutenção e a recuperação dos dados.
 - A pasta compartilhada pode receber exportações. Cada usuário acessa os registros pelo aplicativo web, que centraliza as leituras e gravações. Uma instalação na infraestrutura da Defensoria pode ser reavaliada após a demonstração.
 
 ## Contas, organizações e permissões
 
 Todas as contas são individuais. Depois de confirmar o e-mail, a pessoa pode criar uma organização. Quem cria se torna administrador dela. Um convite permite entrar na organização diretamente com uma conta nova ou existente, desde que o e-mail da conta corresponda ao destinatário do convite.
+
+As senhas de usuários são armazenadas como hashes Argon2id com salt aleatório por senha. A recuperação da conta usa um link temporário para escolher uma senha nova.
 
 | Perfil | Permissões na organização |
 | --- | --- |

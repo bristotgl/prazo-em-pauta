@@ -1,0 +1,4 @@
+Django==5.2.19
+argon2-cffi==25.1.0
+django-allauth==65.23.0
+psycopg[binary]==3.3.9

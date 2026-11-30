@@ -1,0 +1,8 @@
+.env
+.env.*
+!/.env.example
+/.venv/
+/.dev-postgres/
+/.ruff_cache/
+__pycache__/
+*.py[cod]

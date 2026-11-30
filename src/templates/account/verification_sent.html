@@ -1,0 +1,9 @@
+{% extends "allauth/layouts/base.html" %}
+
+{% block head_title %}Confirme seu e-mail{% endblock %}
+
+{% block content %}
+  <h1 class="h3 mb-3">Confirme seu e-mail</h1>
+  <p>Abra o link de confirmação enviado ao seu e-mail para ativar a conta.</p>
+  <p class="mb-0">Confira a pasta de spam ou <a href="{% url 'account_login' %}">tente entrar</a> para receber um novo link.</p>
+{% endblock %}

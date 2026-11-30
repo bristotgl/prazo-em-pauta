@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block title %}{{ membership.organization.name }} · Prazo em Pauta{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap align-items-center gap-3">
+    <h1 class="h2 mb-0 text-break">{{ membership.organization.name }}</h1>
+    <span class="badge text-bg-secondary">{{ membership.get_role_display }}</span>
+  </div>
+{% endblock %}
