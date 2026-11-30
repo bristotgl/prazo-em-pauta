@@ -4,6 +4,7 @@
 !requirements-production.txt
 !deploy/
 !deploy/Caddyfile
+!deploy/Dockerfile.render
 !deploy/postgres-init.sh
 !src/
 !src/**

@@ -1,0 +1,19 @@
+FROM docker.io/library/python:3.13-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    DJANGO_DEBUG=0 \
+    DJANGO_HTTPS=1 \
+    DJANGO_SERVE_STATIC=1
+
+WORKDIR /app
+
+COPY requirements.txt requirements-production.txt ./
+RUN python -m pip install --no-cache-dir -r requirements.txt -r requirements-production.txt whitenoise==6.12.0
+
+COPY src/ .
+RUN DJANGO_SECRET_KEY="$(python -c 'from secrets import token_urlsafe; print(token_urlsafe(48))')" \
+    python manage.py collectstatic --noinput
+
+USER 10001:10001
+CMD ["sh", "-c", "exec gunicorn --no-control-socket --bind \"0.0.0.0:${PORT:-10000}\" --workers 1 --threads 2 config.wsgi:application"]

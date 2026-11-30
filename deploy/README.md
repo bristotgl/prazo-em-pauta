@@ -1,5 +1,13 @@
 # Demonstração hospedada
 
+## Web Service no Render
+
+Selecione **Docker**, a branch `main`, o contexto na raiz do repositório e **Dockerfile Path** `./deploy/Dockerfile.render`. Use `/` em **Health Check Path** e deixe **Docker Command** e **Pre-Deploy Command** em branco. A imagem inicia o Gunicorn na porta do Render e serve os arquivos estáticos com WhiteNoise.
+
+Em **Environment Variables**, configure `DJANGO_SECRET_KEY`, `DATABASE_URL` e as variáveis de SMTP. O Django aceita o hostname `onrender.com` automaticamente. Para adicionar outros hosts, use `DJANGO_ALLOWED_HOSTS`. O app usa o Neon com pool em `DATABASE_URL` e as migrações devem ser aplicadas pela conexão direta antes de publicar. Para testar com o Mailgun Sandbox, use `EMAIL_PORT=2525`, `EMAIL_USE_TLS=1` e `EMAIL_USE_SSL=0` e confirme o destinatário no sandbox. [Docker no Render](https://render.com/docs/docker) · [Envio SMTP do Mailgun](https://documentation.mailgun.com/docs/mailgun/user-manual/sending-messages/send-smtp).
+
+## Servidor Linux com Docker Compose
+
 Use um servidor Linux com Docker e o plugin Docker Compose. Aponte o DNS do domínio da demonstração para o servidor e libere as portas TCP 80 e 443. O Caddy redireciona HTTP para HTTPS e obtém e renova o certificado. Seus dados ficam em volumes próprios do projeto. [HTTPS automático no Caddy](https://caddyserver.com/docs/automatic-https).
 
 ## Configuração
