@@ -1,45 +1,98 @@
 {% extends "base.html" %}
+{% load record_indicators %}
 
-{% block title %}{{ membership.organization.name }} · Prazo em Pauta{% endblock %}
+{% block title %}Prazos · {{ membership.organization.name }} · Prazo em Pauta{% endblock %}
 
 {% block content %}
-  <div class="d-flex flex-wrap align-items-center gap-3">
-    <h1 class="h2 mb-0 text-break">{{ membership.organization.name }}</h1>
+  <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+    <h1 class="h2 mb-0" id="deadlines-heading">Prazos</h1>
     <span class="badge text-bg-secondary">{{ membership.get_role_display }}</span>
-    {% if membership.is_administrator %}
-      <a class="btn btn-primary ms-md-auto" href="{% url 'organizations:members' membership.organization_id %}">Membros e convites</a>
+    <div class="d-flex flex-wrap gap-2 ms-md-auto">
+      {% if membership.is_administrator %}
+        <a class="btn btn-outline-secondary" href="{% url 'organizations:members' membership.organization_id %}">Membros e convites</a>
+      {% endif %}
+      <a class="btn btn-primary" href="{% url 'organizations:records:create' membership.organization_id %}{% querystring %}">Novo registro</a>
+    </div>
+  </div>
+
+  {% include "records/overview.html" %}
+
+  <form method="get" class="bg-body border rounded-3 p-3 mb-4" action="{% url 'organizations:workspace' membership.organization_id %}">
+    <div class="row g-3 align-items-end">
+      {% for field in filters %}
+        <div class="col-sm-6 col-lg-4 {% if field.name == 'search' %}col-xl-3{% elif field.name == 'page_size' %}col-xl-1{% else %}col-xl-2{% endif %}">
+          <label class="form-label small" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <button class="btn btn-primary" type="submit">Aplicar filtros</button>
+      <a class="btn btn-outline-secondary" href="{% url 'organizations:workspace' membership.organization_id %}">Limpar filtros</a>
+    </div>
+  </form>
+
+  <div class="bg-body border rounded-3">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0" aria-labelledby="deadlines-heading">
+        <thead class="table-light">
+          <tr>
+            <th scope="col">Documento</th>
+            <th scope="col">Procedimento</th>
+            <th scope="col">Destinatário</th>
+            <th scope="col">Data de envio</th>
+            <th scope="col">Data-limite</th>
+            <th scope="col">Prazo</th>
+            <th scope="col">Situação</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for record in page.object_list %}
+            <tr>
+              <th scope="row" class="text-break">
+                <a href="{% url 'organizations:records:detail' membership.organization_id record.pk %}{% querystring %}">{{ record }}</a>
+              </th>
+              <td class="text-break">
+                {% if record.procedure_number %}{{ record.get_procedure_type_display }} {{ record.procedure_number }}{% else %}—{% endif %}
+              </td>
+              <td class="text-break">{{ record.recipient }}</td>
+              <td class="text-nowrap">{{ record.sent_on|date:"d/m/Y" }}</td>
+              <td class="text-nowrap">{{ record.due_on|date:"d/m/Y"|default:"—" }}</td>
+              <td>{% if record.deadline_state %}{% record_deadline record today %}{% else %}—{% endif %}</td>
+              <td>{% record_status record %}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="7" class="p-4 text-body-secondary">
+                {% if not has_records %}
+                  Nenhum registro cadastrado.
+                {% elif filters.cleaned_data.status == 'active' and not filters.cleaned_data.search and not filters.cleaned_data.recipient and not filters.cleaned_data.deadline %}
+                  Nenhum registro em acompanhamento.
+                  <a href="{% url 'organizations:workspace' membership.organization_id %}?status=closed">Ver encerrados</a>
+                {% else %}
+                  Nenhum registro corresponde aos filtros.
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if page.paginator.count %}
+      <nav class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-top p-3" aria-label="Páginas de registros">
+        {% if page.has_previous %}
+          <a class="btn btn-sm btn-outline-secondary" href="{% querystring page=page.previous_page_number %}">Anterior</a>
+        {% else %}
+          <span class="btn btn-sm btn-outline-secondary disabled" aria-disabled="true">Anterior</span>
+        {% endif %}
+        <span>{{ page.start_index }}–{{ page.end_index }} de {{ page.paginator.count }}</span>
+        {% if page.has_next %}
+          <a class="btn btn-sm btn-outline-secondary" href="{% querystring page=page.next_page_number %}">Próxima</a>
+        {% else %}
+          <span class="btn btn-sm btn-outline-secondary disabled" aria-disabled="true">Próxima</span>
+        {% endif %}
+      </nav>
     {% endif %}
   </div>
-  <section class="mt-4" aria-labelledby="records-heading">
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
-      <h2 id="records-heading" class="h4 mb-0">Registros</h2>
-      <a class="btn btn-primary" href="{% url 'organizations:records:create' membership.organization_id %}">Novo registro</a>
-    </div>
-    {% if page.object_list %}
-      <ul class="list-group">
-        {% for record in page.object_list %}
-          <li class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-2 py-3">
-            <div class="text-break">
-              <a class="fw-semibold" href="{% url 'organizations:records:detail' membership.organization_id record.pk %}">{{ record }}</a>
-              <div class="text-body-secondary small">{{ record.recipient }}</div>
-            </div>
-            <span>{{ record.get_status_display }}</span>
-          </li>
-        {% endfor %}
-      </ul>
-      {% if page.has_other_pages %}
-        <nav class="d-flex justify-content-between align-items-center gap-2 mt-3" aria-label="Páginas de registros">
-          <div>
-            {% if page.has_previous %}<a class="btn btn-sm btn-outline-secondary" href="?page={{ page.previous_page_number }}">Anterior</a>{% endif %}
-          </div>
-          <span>{{ page.start_index }}–{{ page.end_index }} de {{ page.paginator.count }}</span>
-          <div>
-            {% if page.has_next %}<a class="btn btn-sm btn-outline-secondary" href="?page={{ page.next_page_number }}">Próxima</a>{% endif %}
-          </div>
-        </nav>
-      {% endif %}
-    {% else %}
-      <p class="text-body-secondary">Nenhum registro cadastrado.</p>
-    {% endif %}
-  </section>
 {% endblock %}

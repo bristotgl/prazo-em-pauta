@@ -3,13 +3,13 @@
 {% block title %}{{ record }} · Prazo em Pauta{% endblock %}
 
 {% block content %}
-  <a href="{% url 'organizations:workspace' record.organization_id %}">Voltar aos registros</a>
+  <a href="{% url 'organizations:workspace' record.organization_id %}{% querystring %}">Voltar aos prazos</a>
   <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 my-3">
     <h1 class="h2 mb-0 text-break">{{ record }}</h1>
-    <a class="btn btn-primary" href="{% url 'organizations:records:edit' record.organization_id record.pk %}">Editar registro</a>
+    <a class="btn btn-primary" href="{% url 'organizations:records:edit' record.organization_id record.pk %}{% querystring %}">Editar registro</a>
   </div>
   <div class="bg-body border rounded-3 p-3 p-md-4">
-    {% include "records/fields_snapshot.html" %}
+    {% include "records/fields_snapshot.html" with show_deadline_indicator=True %}
     <dl class="row border-top mb-0 pt-3 mt-3">
       <dt class="col-sm-4">Criado por</dt>
       <dd class="col-sm-8 text-break">{{ record.created_by.display_name|default:record.created_by.email }} · {{ record.created_at|date:"d/m/Y H:i" }}</dd>

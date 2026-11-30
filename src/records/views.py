@@ -1,11 +1,22 @@
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_safe
 
 from organizations.access import organization_access_required
 
+from .deadlines import with_deadline_state
 from .forms import RecordEditForm, RecordForm
 from .services import StaleRecordError, update_record
+
+
+def record_detail_url(record, *, query):
+    return reverse(
+        "organizations:records:detail",
+        kwargs={"organization_id": record.organization_id, "record_id": record.pk},
+        query=query,
+    )
 
 
 @require_http_methods(["GET", "HEAD", "POST"])
@@ -18,25 +29,25 @@ def create(request, membership):
         record.created_by = record.updated_by = request.user
         record.save()
         messages.success(request, "Registro cadastrado.")
-        return redirect(
-            "organizations:records:detail",
-            organization_id=membership.organization_id,
-            record_id=record.pk,
-        )
+        return redirect(record_detail_url(record, query=request.GET))
     return render(request, "records/form.html", {"form": form, "membership": membership})
 
 
 @require_safe
 @organization_access_required()
 def detail(request, membership, record_id):
-    record = get_object_or_404(
-        membership.organization.records.select_related("created_by", "updated_by"), pk=record_id
+    today = timezone.localdate()
+    records = with_deadline_state(
+        membership.organization.records.select_related("created_by", "updated_by"), today=today
     )
+    record = get_object_or_404(records, pk=record_id)
     deadline_changes = record.deadline_changes.select_related("changed_by").order_by(
         "-changed_at", "-pk"
     )
     return render(
-        request, "records/detail.html", {"record": record, "deadline_changes": deadline_changes}
+        request,
+        "records/detail.html",
+        {"record": record, "deadline_changes": deadline_changes, "today": today},
     )
 
 
@@ -68,9 +79,5 @@ def edit(request, membership, record_id):
                 status=409,
             )
         messages.success(request, "Registro atualizado.")
-        return redirect(
-            "organizations:records:detail",
-            organization_id=membership.organization_id,
-            record_id=record.pk,
-        )
+        return redirect(record_detail_url(record, query=request.GET))
     return render(request, "records/form.html", {"form": form, "record": record})

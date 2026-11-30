@@ -33,9 +33,9 @@
       <div class="d-flex flex-wrap gap-2 mt-4">
         <button class="btn btn-primary" type="submit">{% if current_record %}Salvar após revisar{% elif record %}Salvar alterações{% else %}Cadastrar registro{% endif %}</button>
         {% if record %}
-          <a class="btn btn-outline-secondary" href="{% url 'organizations:records:detail' record.organization_id record.pk %}">Voltar ao registro</a>
+          <a class="btn btn-outline-secondary" href="{% url 'organizations:records:detail' record.organization_id record.pk %}{% querystring %}">Voltar ao registro</a>
         {% else %}
-          <a class="btn btn-outline-secondary" href="{% url 'organizations:workspace' membership.organization_id %}">Voltar aos registros</a>
+          <a class="btn btn-outline-secondary" href="{% url 'organizations:workspace' membership.organization_id %}{% querystring %}">Voltar aos prazos</a>
         {% endif %}
       </div>
     </form>

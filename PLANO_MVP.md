@@ -9,9 +9,9 @@ Implemente as features na ordem abaixo. Cada item pode virar uma tarefa própria
 - [x] F03 Criação e acesso a organizações
 - [x] F04 Convites e gestão de membros
 - [x] F05 Cadastro e edição de ofícios e recursos
-- [ ] F06 Indicadores de situação e prazo
-- [ ] F07 Tabela, busca, filtros e paginação
-- [ ] F08 Painel de pendências
+- [x] F06 Indicadores de situação e prazo
+- [x] F07 Tabela, busca, filtros e paginação
+- [x] F08 Painel de pendências
 - [ ] F09 Visualizações salvas
 - [ ] F10 Exportação em CSV
 - [ ] F11 Demonstração hospedada

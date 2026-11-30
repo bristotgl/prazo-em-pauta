@@ -1,3 +1,5 @@
+{% load record_indicators %}
+
 <dl class="row mb-0">
   {% if show_document %}
     <dt class="col-sm-4">Documento</dt>
@@ -12,11 +14,18 @@
   <dt class="col-sm-4">Data de envio</dt>
   <dd class="col-sm-8">{{ record.sent_on|date:"d/m/Y" }}</dd>
   <dt class="col-sm-4">Data-limite</dt>
-  <dd class="col-sm-8">{{ record.due_on|date:"d/m/Y"|default:"A definir" }}</dd>
+  <dd class="col-sm-8">
+    {% if record.due_on %}
+      <span class="me-1">{{ record.due_on|date:"d/m/Y" }}</span>
+    {% elif not show_deadline_indicator or not record.deadline_state %}
+      A definir
+    {% endif %}
+    {% if show_deadline_indicator %}{% record_deadline record today %}{% endif %}
+  </dd>
   <dt class="col-sm-4">Data da resposta</dt>
   <dd class="col-sm-8">{{ record.response_received_on|date:"d/m/Y"|default:"—" }}</dd>
   <dt class="col-sm-4">Situação</dt>
-  <dd class="col-sm-8">{{ record.get_status_display }}</dd>
+  <dd class="col-sm-8">{% record_status record %}</dd>
   <dt class="col-sm-4">Observação</dt>
   <dd class="col-sm-8 text-break">{{ record.notes|default:"—"|linebreaksbr }}</dd>
 </dl>

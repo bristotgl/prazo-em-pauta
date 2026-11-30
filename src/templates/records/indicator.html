@@ -1,0 +1,5 @@
+{% if label %}
+  <span class="badge rounded-pill text-wrap text-start {{ style }}">
+    {% if icon %}<span class="me-1" aria-hidden="true">{{ icon }}</span>{% endif %}{{ label }}
+  </span>
+{% endif %}

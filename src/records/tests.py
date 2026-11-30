@@ -78,7 +78,9 @@ class RecordTests(TestCase):
 
         colleague_client = Client()
         colleague_client.force_login(self.colleague)
-        self.assertContains(colleague_client.get(self.record_url("detail", education)), "A definir")
+        self.assertContains(
+            colleague_client.get(self.record_url("detail", education)), "Prazo a definir"
+        )
         response = colleague_client.post(
             self.record_url("edit", education),
             self.record_payload(
@@ -111,7 +113,9 @@ class RecordTests(TestCase):
             ),
         )
         self.assertRedirects(response, self.record_url("detail", record))
-        workspace = self.client.get(reverse("organizations:workspace", args=[self.organization.pk]))
+        workspace = self.client.get(
+            reverse("organizations:workspace", args=[self.organization.pk]), {"status": "closed"}
+        )
         self.assertContains(workspace, self.record_url("detail", record))
         self.assertContains(workspace, "Recurso 007/2026")
         self.assertContains(workspace, "Cancelado")
