@@ -151,6 +151,72 @@ class RecordTests(TestCase):
         self.assertContains(response, "Página indisponível", status_code=404)
         self.assertTemplateUsed(response, "layouts/compact.html")
 
+    def test_administrator_can_confirm_permanent_deletion(self):
+        record = self.create_record()
+        other = self.create_record(recipient="Secretaria de Saúde")
+        change = record.deadline_changes.create(
+            new_due_on=date(2026, 12, 1), changed_by=self.member
+        )
+        self.colleague_membership.role = Membership.Role.ADMINISTRATOR
+        self.colleague_membership.save(update_fields=["role"])
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.colleague)
+        delete_url = self.record_url("delete", record) + "?status=all"
+
+        self.assertContains(client.get(self.record_url("detail", record)), "Excluir registro")
+        confirmation = client.get(delete_url)
+        self.assertContains(confirmation, "Confirmar exclusão")
+        self.assertContains(confirmation, "007/2026")
+        self.assertTrue(Record.objects.filter(pk=record.pk).exists())
+        self.assertEqual(client.post(delete_url, {"version": record.version}).status_code, 403)
+
+        response = client.post(
+            delete_url,
+            {"version": record.version, "csrfmiddlewaretoken": client.cookies["csrftoken"].value},
+            follow=True,
+        )
+        workspace = reverse("organizations:workspace", args=[self.organization.pk])
+        self.assertRedirects(response, workspace + "?status=all")
+        self.assertContains(response, "Registro excluído.")
+        self.assertFalse(Record.objects.filter(pk=record.pk).exists())
+        self.assertFalse(DeadlineChange.objects.filter(pk=change.pk).exists())
+        self.assertTrue(Record.objects.filter(pk=other.pk).exists())
+        self.assertEqual(client.get(self.record_url("detail", record)).status_code, 404)
+
+    def test_deletion_is_limited_to_administrators_in_the_record_organization(self):
+        record = self.create_record()
+        delete_url = self.record_url("delete", record)
+        self.assertNotContains(
+            self.client.get(self.record_url("detail", record)), "Excluir registro"
+        )
+        self.assertEqual(self.client.get(delete_url).status_code, 403)
+        self.assertEqual(self.client.post(delete_url, {"version": record.version}).status_code, 403)
+
+        self.client.force_login(self.outsider)
+        self.assertEqual(self.client.post(delete_url, {"version": record.version}).status_code, 404)
+        other_url = self.record_url("delete", record, organization=self.other_organization)
+        self.assertEqual(self.client.post(other_url, {"version": record.version}).status_code, 404)
+        self.assertTrue(Record.objects.filter(pk=record.pk).exists())
+
+    def test_old_or_missing_confirmation_preserves_the_record(self):
+        record = self.create_record()
+        self.colleague_membership.role = Membership.Role.ADMINISTRATOR
+        self.colleague_membership.save(update_fields=["role"])
+        self.client.force_login(self.colleague)
+        delete_url = self.record_url("delete", record)
+        confirmation = self.client.get(delete_url)
+        self.assertContains(confirmation, 'name="version" value="1"')
+        self.assertEqual(self.client.post(delete_url).status_code, 400)
+
+        record.notes = "Detalhe atualizado."
+        update_record(record, user=self.member, expected_version=1, deadline_reason="")
+
+        conflict = self.client.post(delete_url, {"version": 1})
+        self.assertContains(conflict, "O registro foi atualizado.", status_code=409)
+        self.assertContains(conflict, "Detalhe atualizado.", status_code=409)
+        self.assertContains(conflict, 'name="version" value="2"', status_code=409)
+        self.assertTrue(Record.objects.filter(pk=record.pk).exists())
+
     def test_deadline_history_tracks_changes_and_keeps_the_optional_reason(self):
         record = self.create_record(due_on="2026-12-01")
         self.client.force_login(self.colleague)

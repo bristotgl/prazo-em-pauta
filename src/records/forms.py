@@ -137,6 +137,10 @@ class RecordFilterForm(forms.Form):
         }
 
 
+class RecordDeleteForm(forms.Form):
+    version = forms.IntegerField(min_value=1, widget=forms.HiddenInput)
+
+
 class SavedViewNameForm(forms.Form):
     name = forms.CharField(max_length=100)
 

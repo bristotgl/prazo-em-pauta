@@ -245,6 +245,21 @@ Depende de F01 a F12.
 
 A configuração e a carga de demonstração estão disponíveis no [guia de implantação](deploy/README.md). A validação local com Podman Compose confirmou HTTPS com a autoridade local do Caddy, SMTP de teste, isolamento entre organizações, exportação e restauração do PostgreSQL. Os 60 testes com PostgreSQL passaram. A publicação e o aceite no endereço público dependem de servidor, domínio e SMTP.
 
+## F14 Exclusão de registros
+
+Depende de F04, F05, F06 e F07.
+
+**Requisitos**
+
+- Permitir que administradores excluam registros da própria organização pela tela de detalhes. Exibir os dados atuais e pedir confirmação antes de remover definitivamente o registro e seu histórico de prazos.
+- Impedir a exclusão por membros e entre organizações. Solicitar nova confirmação se o registro mudou durante a operação.
+- Voltar à consulta de Prazos com os filtros anteriores após a exclusão.
+
+**Aceite**
+
+- Um administrador exclui um registro após confirmar. O registro deixa de aparecer na tabela, no painel e no CSV. Cancelar a confirmação mantém o registro.
+- Uma tentativa sem permissão ou com confirmação desatualizada preserva o registro.
+
 ## Preparação para uso com dados reais
 
 Antes de cadastrar dados reais, alinhar a hospedagem e a operação com a Defensoria, confirmar quem pode ver os registros de cada organização e testar a restauração de um backup. Validar com a equipe a necessidade de importação, os estados, o intervalo de próximos vencimentos e o fluxo dos recursos. Essas definições podem avançar em paralelo à demonstração.

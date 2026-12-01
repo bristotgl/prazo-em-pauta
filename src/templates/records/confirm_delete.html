@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Excluir registro · Prazo em Pauta{% endblock %}
+
+{% block content %}
+  <div class="record-editor">
+    <h1 class="mb-3">Excluir registro</h1>
+    <form method="post" class="panel panel-padding">
+      {% csrf_token %}
+      {{ form.version }}
+      {% if response_status == 409 %}
+        <p class="text-danger" role="alert">O registro foi atualizado. Confira os dados atuais antes de confirmar a exclusão.</p>
+      {% elif response_status == 400 %}
+        <p class="text-danger" role="alert">A confirmação não pôde ser validada. Confira os dados e tente novamente.</p>
+      {% endif %}
+      {% include "records/fields_snapshot.html" with show_document=True %}
+      <p class="mt-3">O registro e seu histórico de prazos serão excluídos permanentemente.</p>
+      <div class="actions">
+        <a class="btn btn-outline-secondary" href="{% url 'organizations:records:detail' record.organization_id record.pk %}{% querystring %}">Cancelar</a>
+        <button class="btn btn-danger" type="submit">Confirmar exclusão</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

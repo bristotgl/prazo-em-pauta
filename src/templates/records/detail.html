@@ -6,7 +6,12 @@
   <a href="{% url 'organizations:workspace' record.organization_id %}{% querystring %}">Voltar aos prazos</a>
   <div class="page-head mt-2">
     <h1>{{ record }}</h1>
-    <a class="btn btn-primary" href="{% url 'organizations:records:edit' record.organization_id record.pk %}{% querystring %}">Editar registro</a>
+    <div class="actions">
+      <a class="btn btn-primary" href="{% url 'organizations:records:edit' record.organization_id record.pk %}{% querystring %}">Editar registro</a>
+      {% if active_membership.is_administrator %}
+        <a class="btn btn-outline-danger" href="{% url 'organizations:records:delete' record.organization_id record.pk %}{% querystring %}">Excluir registro</a>
+      {% endif %}
+    </div>
   </div>
   <div class="panel panel-padding">
     {% include "records/fields_snapshot.html" with show_deadline_indicator=True %}

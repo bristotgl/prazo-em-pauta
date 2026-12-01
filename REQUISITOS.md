@@ -25,7 +25,7 @@ As senhas de usuários são armazenadas como hashes Argon2id com salt aleatório
 | Perfil | Permissões na organização |
 | --- | --- |
 | Membro | Consultar, cadastrar, editar e exportar os registros compartilhados. |
-| Administrador | Tem as permissões de membro e pode convidar pessoas, revogar acessos e indicar outro administrador. |
+| Administrador | Tem as permissões de membro e pode convidar pessoas, revogar acessos, indicar outro administrador e excluir registros da própria organização. |
 
 - Cada organização mantém ao menos um administrador. O papel é definido por organização, portanto a mesma pessoa pode ser administradora em uma e membro em outra.
 - Somente outro administrador da mesma organização pode alterar o perfil de um administrador ou revogar seu acesso.
@@ -85,7 +85,7 @@ A coluna **Prazo** concentra a sinalização de urgência. `Vencido há X dias` 
 | Login e cadastro | Entrar, criar conta, confirmar o e-mail e recuperar o acesso. O link de convite leva a esse fluxo quando a pessoa ainda precisa entrar ou criar conta. |
 | Entrada na organização | Criar uma organização informando seu nome ou aceitar um convite válido. Quem entra com uma conta sem vínculo vê essa tela. Quem já tem acesso segue para a tabela da organização. |
 | Prazos | Consultar o painel de pendências e a tabela paginada, usar filtros e visualizações salvas, exportar em CSV e iniciar um novo registro. O nome da organização aparece no cabeçalho. |
-| Registro de ofício ou recurso | Consultar os dados e abrir o formulário para criar ou editar um registro. A mesma estrutura atende aos dois tipos de documento. Ao voltar à tabela, a pessoa encontra os filtros que estava usando. |
+| Registro de ofício ou recurso | Consultar, criar ou editar um registro. Um administrador pode confirmar a exclusão definitiva do registro e do histórico de prazos. A mesma estrutura atende aos dois tipos de documento. Ao voltar à tabela, a pessoa encontra os filtros que estava usando. |
 | Minha conta | Consultar o e-mail, editar o nome de exibição e acessar as opções da conta pessoal. O menu da conta também dá acesso a `Criar organização` e `Sair`. |
 | Membros e convites | Administradores da organização ativa convidam por e-mail, consultam e cancelam convites pendentes, alteram perfis e revogam acessos. A organização mantém ao menos um administrador. |
 

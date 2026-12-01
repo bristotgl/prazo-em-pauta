@@ -1,7 +1,7 @@
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 
-from organizations.access import lock_member_organization
+from organizations.access import lock_managed_organization, lock_member_organization
 
 from .models import DeadlineChange, Record
 
@@ -55,3 +55,12 @@ def update_record(record, *, user, expected_version, deadline_reason):
             changed_by=user,
             reason=deadline_reason,
         )
+
+
+@transaction.atomic
+def delete_record(record_id, *, administrator, expected_version):
+    organization = lock_managed_organization(administrator)
+    record = get_object_or_404(organization.records.select_for_update(), pk=record_id)
+    if record.version != expected_version:
+        raise StaleRecordError(record)
+    record.delete()

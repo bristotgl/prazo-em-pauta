@@ -6,13 +6,20 @@ from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_safe
 
 from organizations.access import organization_access_required
+from organizations.models import Membership
 
 from .csv_export import record_csv_rows
 from .deadlines import with_deadline_state
-from .forms import RecordEditForm, RecordForm
+from .forms import RecordDeleteForm, RecordEditForm, RecordForm
 from .queries import query_records
 from .saved_views import resolve_record_filters, saved_views_for
-from .services import StaleRecordError, UnavailableResponsibleError, create_record, update_record
+from .services import (
+    StaleRecordError,
+    UnavailableResponsibleError,
+    create_record,
+    delete_record,
+    update_record,
+)
 
 
 def record_detail_url(record, *, query):
@@ -135,4 +142,45 @@ def conflicting_edit(request, record, current_record):
         "records/form.html",
         {"form": review_form, "record": record, "current_record": current_record},
         status=409,
+    )
+
+
+@require_http_methods(["GET", "HEAD", "POST"])
+@organization_access_required(role=Membership.Role.ADMINISTRATOR)
+def delete(request, administrator, record_id):
+    records = administrator.organization.records.all()
+    record = get_object_or_404(records, pk=record_id)
+    status = 200
+    if request.method == "POST":
+        form = RecordDeleteForm(request.POST)
+        if form.is_valid():
+            try:
+                delete_record(
+                    record_id,
+                    administrator=administrator,
+                    expected_version=form.cleaned_data["version"],
+                )
+            except StaleRecordError as error:
+                record = error.current_record
+                status = 409
+            else:
+                messages.success(request, "Registro excluído.")
+                return redirect(
+                    reverse(
+                        "organizations:workspace",
+                        args=[administrator.organization_id],
+                        query=request.GET,
+                    )
+                )
+        else:
+            status = 400
+    return render(
+        request,
+        "records/confirm_delete.html",
+        {
+            "record": record,
+            "form": RecordDeleteForm(initial={"version": record.version}),
+            "response_status": status,
+        },
+        status=status,
     )
